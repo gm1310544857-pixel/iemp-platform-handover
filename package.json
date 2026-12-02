@@ -1,0 +1,16 @@
+{
+  "name": "iemp-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "工业化工程管理平台（标准工时与产线优化 + 包装方案设计）统一工作区",
+  "scripts": {
+    "install:all": "npm --prefix frontend ci && npm --prefix packaging-frontend ci",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:packaging": "npm --prefix packaging-frontend run dev",
+    "build": "npm --prefix frontend run build:platform",
+    "build:platform": "npm --prefix frontend run build:platform",
+    "build:packaging": "npm --prefix packaging-frontend run build",
+    "test:packaging": "npm --prefix packaging-frontend run test:run",
+    "test:e2e": "npm --prefix frontend run test:e2e"
+  }
+}

@@ -1,0 +1,619 @@
+{
+  "sourceWorkbook": "Fuel_Tank_Standard_Time_Data-GLY K011 PHEV.xlsx",
+  "description": "仅导入原表 Standard Time Database 的 Final Time(s)；不会导入测量、评定系数或宽放率数据。",
+  "categories": [
+    {
+      "code": "PUMP",
+      "displayName": "PUMP",
+      "sortOrder": 1
+    },
+    {
+      "code": "SWEDGE",
+      "displayName": "SWEDGE",
+      "sortOrder": 2
+    },
+    {
+      "code": "HLT",
+      "displayName": "HLT",
+      "sortOrder": 3
+    },
+    {
+      "code": "TURN",
+      "displayName": "TURN",
+      "sortOrder": 4
+    },
+    {
+      "code": "PAD",
+      "displayName": "PAD",
+      "sortOrder": 5
+    },
+    {
+      "code": "Final",
+      "displayName": "Final",
+      "sortOrder": 6
+    }
+  ],
+  "standardOperations": [
+    {
+      "category": "PUMP",
+      "operationCode": "PUMP-LD",
+      "operationName": "Loading",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 5.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "PUMP",
+      "operationCode": "PUMP-NO-CONN",
+      "operationName": "Pump assy - w/o internal connection",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 28.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "PUMP",
+      "operationCode": "PUMP-QC",
+      "operationName": "Pump assy - with QC",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 40.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "PUMP",
+      "operationCode": "PUMP-QC-WH",
+      "operationName": "Pump assy - with QC + wire harness",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 55.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "PUMP",
+      "operationCode": "PUMP-UL",
+      "operationName": "Tank unloading",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 3.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "SWEDGE",
+      "operationCode": "SWEDGE-LD",
+      "operationName": "Loading",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 5.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "SWEDGE",
+      "operationCode": "SWEDGE-1P",
+      "operationName": "Swedging - with 1 point",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 19.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "SWEDGE",
+      "operationCode": "SWEDGE-2P",
+      "operationName": "Swedging - with 2 points",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 33.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "SWEDGE",
+      "operationCode": "SWEDGE-3P",
+      "operationName": "Swedging - with 3 points",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 47.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "SWEDGE",
+      "operationCode": "SWEDGE-QC-TUG",
+      "operationName": "QC connector + Tug-test",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 10.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "SWEDGE",
+      "operationCode": "SWEDGE-UL",
+      "operationName": "Unloading",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 3.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "HLT",
+      "operationCode": "HLT-LD",
+      "operationName": "Loading",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 8.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "HLT",
+      "operationCode": "HLT-ICV-0P",
+      "operationName": "HLT - ICV + 0 plug",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 10.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "HLT",
+      "operationCode": "HLT-ICV-1P",
+      "operationName": "HLT - ICV + 1 plug",
+      "resourceType": "MACHINE",
+      "finalStandardTimeSeconds": 18.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "HLT",
+      "operationCode": "HLT-ICV-2P",
+      "operationName": "HLT - ICV + 2 plug",
+      "resourceType": "UNSPECIFIED",
+      "finalStandardTimeSeconds": 26.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "HLT",
+      "operationCode": "HLT-UL",
+      "operationName": "Unloading",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 8.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "TURN",
+      "operationCode": "TURN-LD",
+      "operationName": "Loading",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 7.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "TURN",
+      "operationCode": "TURN-PLUG",
+      "operationName": "1 EF-R Plug+Unplug",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 6.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "TURN",
+      "operationCode": "TURN-PLUG-Vaccum",
+      "operationName": "1 EF-R + 1 Vaccum Plug+Unplug",
+      "resourceType": "UNSPECIFIED",
+      "finalStandardTimeSeconds": 12.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "TURN",
+      "operationCode": "TURN-Over",
+      "operationName": "Turn over",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 10.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "TURN",
+      "operationCode": "TURN-HS-3BOSS",
+      "operationName": "Heatshield - 3 Boss",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 23.5,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "TURN",
+      "operationCode": "TURN-HS-4BOSS",
+      "operationName": "Heatshield - 4 Boss",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 28.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "TURN",
+      "operationCode": "TURN-HS-5BOSS",
+      "operationName": "Heatshield - 5 Boss",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 32.5,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "TURN",
+      "operationCode": "TURN-STRAP-Strap Boss",
+      "operationName": "Strap band(Strap boss)",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 26.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "TURN",
+      "operationCode": "TURN-STRAP-Bishop",
+      "operationName": "Strap band(Bishop)",
+      "resourceType": "UNSPECIFIED",
+      "finalStandardTimeSeconds": 38.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "TURN",
+      "operationCode": "TURN-STRAP-MMA",
+      "operationName": "Strap band(MMA)",
+      "resourceType": "UNSPECIFIED",
+      "finalStandardTimeSeconds": 34.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "TURN",
+      "operationCode": "TURN-STRAP-MO1",
+      "operationName": "Strap band(MO1)",
+      "resourceType": "UNSPECIFIED",
+      "finalStandardTimeSeconds": 55.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "TURN",
+      "operationCode": "TURN-UL",
+      "operationName": "Unloading",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 7.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "PAD",
+      "operationCode": "PAD-2PCS",
+      "operationName": "Adhesive pad application - 2 pcs",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 9.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "PAD",
+      "operationCode": "PAD-3PCS",
+      "operationName": "Adhesive pad application - 3 pcs",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 12.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "PAD",
+      "operationCode": "PAD-4PCS",
+      "operationName": "Adhesive pad application - 4 pcs",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 15.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "PAD",
+      "operationCode": "PAD-5PCS",
+      "operationName": "Adhesive pad application - 5 pcs",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 18.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "PAD",
+      "operationCode": "PAD-6PCS",
+      "operationName": "Adhesive pad application - 6 pcs",
+      "resourceType": "OPERATOR",
+      "finalStandardTimeSeconds": 21.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "Final",
+      "operationCode": "Print/Scan/stick P-label",
+      "operationName": "Print/Scan/stick P-label",
+      "resourceType": "UNSPECIFIED",
+      "finalStandardTimeSeconds": 6.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "Final",
+      "operationCode": "Print/stick Container-label",
+      "operationName": "Print/stick Container-label",
+      "resourceType": "UNSPECIFIED",
+      "finalStandardTimeSeconds": 6.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "Final",
+      "operationCode": "ICV + 1 plug",
+      "operationName": "ICV + 1 plug",
+      "resourceType": "UNSPECIFIED",
+      "finalStandardTimeSeconds": 7.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "Final",
+      "operationCode": "ICV + 2 plug",
+      "operationName": "ICV + 2 plug",
+      "resourceType": "UNSPECIFIED",
+      "finalStandardTimeSeconds": 9.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "Final",
+      "operationCode": "ICV + 3 plug",
+      "operationName": "ICV + 3 plug",
+      "resourceType": "UNSPECIFIED",
+      "finalStandardTimeSeconds": 11.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "Final",
+      "operationCode": "Final inspection +10",
+      "operationName": "Final inspection +10",
+      "resourceType": "UNSPECIFIED",
+      "finalStandardTimeSeconds": 23.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "Final",
+      "operationCode": "Loading FG to container(Rack)",
+      "operationName": "Loading FG to container(Rack)",
+      "resourceType": "UNSPECIFIED",
+      "finalStandardTimeSeconds": 12.0,
+      "remark": "",
+      "status": "ACTIVE"
+    },
+    {
+      "category": "Final",
+      "operationCode": "Loading FG to container(Boarding Box)",
+      "operationName": "Loading FG to container(Boarding Box)",
+      "resourceType": "UNSPECIFIED",
+      "finalStandardTimeSeconds": 14.0,
+      "remark": "",
+      "status": "ACTIVE"
+    }
+  ],
+  "sampleProject": {
+    "projectCode": "GLY-K011-PHEV",
+    "projectName": "GLY K011 PHEV",
+    "targetCTSeconds": 90,
+    "stations": [
+      "ST1",
+      "ST2",
+      "ST3",
+      "ST4",
+      "ST5"
+    ],
+    "assignments": [
+      {
+        "stationCode": "ST1",
+        "category": "PUMP",
+        "operationCode": "PUMP-LD",
+        "operationName": "Loading",
+        "standardTimeSecondsSnapshot": 5.0,
+        "resourceCode": "OP1",
+        "sequence": 1
+      },
+      {
+        "stationCode": "ST1",
+        "category": "PUMP",
+        "operationCode": "PUMP-QC",
+        "operationName": "Pump assy - with QC",
+        "standardTimeSecondsSnapshot": 40.0,
+        "resourceCode": "OP1",
+        "sequence": 2
+      },
+      {
+        "stationCode": "ST1",
+        "category": "PUMP",
+        "operationCode": "PUMP-UL",
+        "operationName": "Tank unloading",
+        "standardTimeSecondsSnapshot": 3.0,
+        "resourceCode": "OP1",
+        "sequence": 3
+      },
+      {
+        "stationCode": "ST2",
+        "category": "SWEDGE",
+        "operationCode": "SWEDGE-LD",
+        "operationName": "Loading",
+        "standardTimeSecondsSnapshot": 5.0,
+        "resourceCode": "OP2",
+        "sequence": 4
+      },
+      {
+        "stationCode": "ST2",
+        "category": "SWEDGE",
+        "operationCode": "SWEDGE-2P",
+        "operationName": "Swedging - with 2 points",
+        "standardTimeSecondsSnapshot": 33.0,
+        "resourceCode": "OP2",
+        "sequence": 5
+      },
+      {
+        "stationCode": "ST2",
+        "category": "SWEDGE",
+        "operationCode": "SWEDGE-UL",
+        "operationName": "Unloading",
+        "standardTimeSecondsSnapshot": 3.0,
+        "resourceCode": "OP2",
+        "sequence": 6
+      },
+      {
+        "stationCode": "ST3",
+        "category": "HLT",
+        "operationCode": "HLT-LD",
+        "operationName": "Loading",
+        "standardTimeSecondsSnapshot": 8.0,
+        "resourceCode": "OP3",
+        "sequence": 7
+      },
+      {
+        "stationCode": "ST3",
+        "category": "HLT",
+        "operationCode": "HLT-ICV-1P",
+        "operationName": "HLT - ICV + 1 plug",
+        "standardTimeSecondsSnapshot": 18.0,
+        "resourceCode": "M1",
+        "sequence": 8
+      },
+      {
+        "stationCode": "ST3",
+        "category": "HLT",
+        "operationCode": "HLT-UL",
+        "operationName": "Unloading",
+        "standardTimeSecondsSnapshot": 8.0,
+        "resourceCode": "OP3",
+        "sequence": 9
+      },
+      {
+        "stationCode": "ST3",
+        "category": "PAD",
+        "operationCode": "PAD-4PCS",
+        "operationName": "Adhesive pad application - 4 pcs",
+        "standardTimeSecondsSnapshot": 15.0,
+        "resourceCode": "OP3",
+        "sequence": 10
+      },
+      {
+        "stationCode": "ST4",
+        "category": "TURN",
+        "operationCode": "TURN-LD",
+        "operationName": "Loading",
+        "standardTimeSecondsSnapshot": 7.0,
+        "resourceCode": "OP4",
+        "sequence": 11
+      },
+      {
+        "stationCode": "ST4",
+        "category": "TURN",
+        "operationCode": "TURN-PLUG",
+        "operationName": "1 EF-R Plug+Unplug",
+        "standardTimeSecondsSnapshot": 6.0,
+        "resourceCode": "OP4",
+        "sequence": 12
+      },
+      {
+        "stationCode": "ST4",
+        "category": "TURN",
+        "operationCode": "TURN-HS-3BOSS",
+        "operationName": "Heatshield - 3 Boss",
+        "standardTimeSecondsSnapshot": 23.5,
+        "resourceCode": "OP4",
+        "sequence": 13
+      },
+      {
+        "stationCode": "ST4",
+        "category": "TURN",
+        "operationCode": "TURN-STRAP-Strap Boss",
+        "operationName": "Strap band(Strap boss)",
+        "standardTimeSecondsSnapshot": 26.0,
+        "resourceCode": "OP4",
+        "sequence": 14
+      },
+      {
+        "stationCode": "ST4",
+        "category": "TURN",
+        "operationCode": "TURN-UL",
+        "operationName": "Unloading",
+        "standardTimeSecondsSnapshot": 7.0,
+        "resourceCode": "OP4",
+        "sequence": 15
+      },
+      {
+        "stationCode": "ST5",
+        "category": "Final",
+        "operationCode": "Print/Scan/stick P-label",
+        "operationName": "Print/Scan/stick P-label",
+        "standardTimeSecondsSnapshot": 6.0,
+        "resourceCode": "OP5",
+        "sequence": 16
+      },
+      {
+        "stationCode": "ST5",
+        "category": "Final",
+        "operationCode": "ICV + 1 plug",
+        "operationName": "ICV + 1 plug",
+        "standardTimeSecondsSnapshot": 7.0,
+        "resourceCode": "OP5",
+        "sequence": 17
+      },
+      {
+        "stationCode": "ST5",
+        "category": "Final",
+        "operationCode": "Final inspection +10",
+        "operationName": "Final inspection +10",
+        "standardTimeSecondsSnapshot": 23.0,
+        "resourceCode": "OP5",
+        "sequence": 18
+      },
+      {
+        "stationCode": "ST5",
+        "category": "Final",
+        "operationCode": "Loading FG to container(Rack)",
+        "operationName": "Loading FG to container(Rack)",
+        "standardTimeSecondsSnapshot": 12.0,
+        "resourceCode": "OP5",
+        "sequence": 19
+      }
+    ],
+    "expectedResults": {
+      "overallCTSeconds": 69.5,
+      "uph": 51.798561151079134,
+      "lineBalanceRate": 0.6834532374100719,
+      "operatorCount": 5,
+      "targetCTSeconds": 90,
+      "targetUPH": 40,
+      "stationCTSeconds": {
+        "ST1": 48.0,
+        "ST2": 41.0,
+        "ST3": 31.0,
+        "ST4": 69.5,
+        "ST5": 48.0
+      },
+      "operatorWorkloadSeconds": {
+        "OP1": 48.0,
+        "OP2": 41.0,
+        "OP3": 31.0,
+        "OP4": 69.5,
+        "OP5": 48.0
+      },
+      "bottleneckStationCode": "ST4"
+    }
+  },
+  "warnings": [
+    "13条工序的资源类型原表未填写，导入时保留UNSPECIFIED，不推断为Operator或Machine。",
+    "示例项目 HLT-ICV-1P 为机器工序，分配给 ST3 的设备 M1。"
+  ]
+}

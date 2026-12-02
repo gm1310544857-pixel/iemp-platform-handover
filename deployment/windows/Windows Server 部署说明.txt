@@ -1,0 +1,55 @@
+﻿工业化工程管理平台 · Windows Server x64 部署说明
+版本 1.0.2026.1127
+
+一、安装与访问
+1. 在 Windows Server 2025 x64 上，以管理员身份运行 Setup.exe。
+2. 默认端口为 8000。服务器本机打开 http://127.0.0.1:8000/。
+   需要同网段同事访问时，勾选内网访问，客户端打开 http://服务器IP:8000/。
+   安装程序的入站规则适用于域/专用配置文件及本地子网。跨网段访问请由 IT 按实际来源网段配置。
+3. 从管理员 PowerShell 读取首装账号：
+   Get-Content -LiteralPath "$env:ProgramData\IEMP\first-login.txt"
+   首次安装会创建管理员。打开标准工时与产线优化工作区，填入账号登录后可保存包装方案。已有可用管理员时，继续使用已有账号。
+4. 服务名是 IEMPPlatform。其启动类型为自动，系统重启后会后台启动。
+   安装程序自带 Python、求解器、前后端和依赖，支持离线安装。
+5. 内网直连使用 HTTP。正式部署如需 HTTPS，请由 IT 配置公司 HTTPS 反向代理，并让后端监听本机。
+   如需由平台为 HTTPS 响应添加 Secure Cookie，在 %ProgramData%\IEMP\settings.json 中设置 "secure_cookie": true，
+   再重新启动服务。仅在 HTTPS 地址已可访问时启用这一项。
+
+二、账号管理
+以管理员身份打开服务器 PowerShell，执行以下命令并按提示输入密码。
+  & "$env:ProgramFiles\IEMP\payload\manage.cmd" user admin
+如首装账号文件显示的是其他账号名，请使用对应账号名。确认新密码可用后，可删除首装账号文件。
+创建可编辑账号使用 --role ADMIN，创建只读账号使用 --role READER。
+各位同事可以使用独立账号；编辑权限沿用现有系统角色。
+
+三、数据、备份和迁移
+程序路径：%ProgramFiles%\IEMP
+数据目录：%ProgramData%\IEMP
+数据库：%ProgramData%\IEMP\standard_time.db
+升级备份：%ProgramData%\IEMP\backups
+运行日志：%ProgramData%\IEMP\logs
+安装包提供空库初始化。客户已有数据可从源平台单独迁移。
+
+可在服务运行时使用 SQLite 在线备份。在服务器管理员 PowerShell 执行：
+  & "$env:ProgramFiles\IEMP\payload\manage.cmd" backup "D:\Backup\IEMP-20261127.db"
+请按服务器实际磁盘修改备份路径，使用一个新文件名。
+
+迁移原有本地 SQLite 数据时，请先从源库创建一致性的 SQLite 备份。
+如果源平台无法在线备份，先停止源服务，确认数据库已完成 WAL 检查点，再复制完整数据库。
+不要直接复制正在写入的 SQLite 主文件。现有云端 PostgreSQL 数据需要另行导出转换。
+安装后，在管理员 PowerShell 停止 IEMPPlatform，备份目标服务器当前数据库，
+再将一致性快照复制覆盖为 %ProgramData%\IEMP\standard_time.db 并执行以下命令：
+  & "$env:ProgramFiles\IEMP\payload\manage.cmd" prepare
+  Start-Service IEMPPlatform
+如果迁移库已有可用管理员，使用原账号；没有可用管理员时，prepare 会创建初始管理员。
+请勿在服务运行时替换数据库。
+
+升级时重新运行安装包。安装程序会停止旧服务、备份数据库、迁移并检查服务响应。
+卸载会移除服务和程序，保留业务数据、配置和备份。卸载后再安装可继续使用原数据库。
+
+四、部署检查
+在管理员 PowerShell 中执行：
+  Get-Service IEMPPlatform
+  Invoke-RestMethod http://127.0.0.1:8000/api/health
+更改过端口时请使用实际端口。请安排服务器重启后再次检查，
+并从一台日常办公终端验证浏览器访问、登录、保存包装方案和线平衡求解。

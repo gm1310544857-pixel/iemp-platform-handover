@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: standard_time
+      POSTGRES_USER: standard_time
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - standard_time_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U standard_time -d standard_time"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://standard_time:${POSTGRES_PASSWORD}@db:5432/standard_time
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      STANDARD_TIME_REQUIRE_LOGIN: ${STANDARD_TIME_REQUIRE_LOGIN:-false}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    ports:
+      - "127.0.0.1:${STANDARD_TIME_PORT:-8000}:8000"
+volumes:
+  standard_time_db:
+

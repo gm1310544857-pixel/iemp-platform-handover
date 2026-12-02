@@ -1,0 +1,23 @@
+<service>
+  <id>IEMPPlatform</id>
+  <name>IEMP Industrial Engineering Management Platform</name>
+  <description>Standard time, line balancing, and packaging design.</description>
+  <executable>%BASE%\python\python.exe</executable>
+  <arguments>-B -u "%BASE%\launch.py" serve</arguments>
+  <workingdirectory>%BASE%</workingdirectory>
+  <serviceaccount>
+    <domain>NT AUTHORITY</domain>
+    <user>LocalService</user>
+  </serviceaccount>
+  <startmode>Automatic</startmode>
+  <onfailure action="restart" delay="15 sec" />
+  <onfailure action="restart" delay="30 sec" />
+  <onfailure action="restart" delay="60 sec" />
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>25 sec</stoptimeout>
+  <logpath>%ProgramData%\IEMP\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>5120</sizeThreshold>
+    <keepFiles>4</keepFiles>
+  </log>
+</service>

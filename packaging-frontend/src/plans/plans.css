@@ -1,0 +1,124 @@
+.plan-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--workbench-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--workbench-primary);
+  font-size: 13px;
+}
+
+.plan-overview, .plan-buttons, .plan-row-info > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 9px;
+}
+
+.plan-overview, .plan-row-info { min-width: 0; overflow-wrap: anywhere; }
+.plan-overview span, .plan-row-info > div { color: #526881; }
+
+:is(.plan-toolbar, .plan-controls) button {
+  padding: 6px 11px;
+  min-height: 32px;
+  border: 1px solid #d5e1f1;
+  border-radius: 6px;
+  background: #fff;
+  color: #284667;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+:is(.plan-toolbar, .plan-controls) button:hover:not(:disabled), :is(.plan-toolbar, .plan-controls) button[aria-pressed="true"] {
+  border-color: #adc8f2;
+  background: #edf4ff;
+  color: #164fba;
+}
+
+:is(.plan-toolbar, .plan-controls) .plan-primary { background: #2366dd; border-color: #2366dd; color: #fff; }
+:is(.plan-toolbar, .plan-controls) .plan-primary:hover:not(:disabled) { background: #1b56be; color: #fff; }
+:is(.plan-toolbar, .plan-controls) .plan-danger { color: #a32330; }
+:is(.plan-toolbar, .plan-controls) button:disabled { opacity: .6; cursor: wait; }
+
+.plan-dialog {
+  box-sizing: border-box;
+  width: min(760px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  padding: 18px;
+  border: 1px solid #d5e1f1;
+  border-radius: 12px;
+  background: #fff;
+  color: #162b49;
+  box-shadow: 0 16px 48px #10254033;
+}
+
+.plan-dialog::backdrop { background: #10254066; }
+.plan-dialog header, .plan-list-toolbar, .plan-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.plan-dialog header { margin-bottom: 16px; }
+.plan-dialog h2 { margin: 0; font-size: 18px; }
+.plan-dialog footer { justify-content: flex-end; margin-top: 14px; }
+.plan-list { display: grid; gap: 0; list-style: none; padding: 0; margin: 12px 0 0; }
+.plan-list li { padding: 11px 0; border-top: 1px solid #e2e9f3; }
+.plan-form, .plan-form label { display: grid; gap: 6px; }
+.plan-form { gap: 12px; }
+
+.plan-dialog input, .plan-list-filters :is(input, select) {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 7px 10px;
+  min-height: 34px;
+  border: 1px solid #d5e1f1;
+  border-radius: 6px;
+  background: #fff;
+  color: #162b49;
+  font: inherit;
+}
+
+.plan-error { color: #a32330; }
+
+.packaging-landing { display: grid; gap: 16px; min-width: 0; color: #162b49; }
+.packaging-page-heading, .plan-list-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.packaging-page-heading h2 { margin: 0; font-size: 22px; }
+.packaging-page-panel { min-width: 0; padding: 16px; border: 1px solid var(--workbench-line); border-radius: 11px; background: #fff; }
+.packaging-type-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.packaging-type-card { display: grid; justify-items: start; gap: 9px; }
+.packaging-type-card h3, .packaging-recent h3 { margin: 0; font-size: 16px; }
+.packaging-type-card dl { margin: 0; }
+.packaging-type-card dl > div { display: flex; gap: 9px; align-items: baseline; }
+.packaging-type-card dt, .plan-empty { color: #526881; }
+.packaging-type-card dd { margin: 0; font-size: 19px; font-weight: 700; color: #162b49; }
+.packaging-type-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: #235fbf; background: #eaf2ff; }
+.plan-list-filters { justify-content: flex-start; min-width: 0; }
+.plan-feedback { color: #216345; }
+.packaging-editor:not([hidden]) { display: contents; }
+
+@media (max-width: 1060px) { .packaging-type-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) {
+  .packaging-type-card { padding: 11px; }
+  .plan-list-filters > * { width: 100%; }
+}
+
+@media print {
+  .plan-toolbar { display: none; }
+  .shell-page > .packaging-editor:not([hidden]) { display: contents !important; }
+}

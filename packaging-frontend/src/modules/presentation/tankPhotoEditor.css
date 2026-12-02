@@ -1,0 +1,134 @@
+.tank-photo-dialog {
+  width: min(1360px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  color: #142c3d;
+  background: #ecf1f5;
+  border: 1px solid #d4dfe6;
+  border-radius: 14px;
+  box-shadow: 0 16px 60px #10283840;
+}
+.tank-photo-dialog::backdrop { background: #10283899; }
+.tank-photo-header, .tank-photo-footer {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: #fff;
+}
+.tank-photo-header h2 { margin: 0 0 4px; font-size: 23px; }
+.tank-photo-dialog p { margin: 0; color: #486174; font-size: 13px; line-height: 1.5; }
+.tank-photo-columns {
+  display: grid;
+  grid-template-columns: minmax(155px, .62fr) minmax(265px, 1.45fr) minmax(280px, 1.6fr);
+  gap: 12px;
+  padding: 14px;
+}
+.tank-photo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #d4dfe6;
+  border-radius: 10px;
+  background: #fff;
+}
+.tank-photo-card h3 { margin: 0; font-size: 15px; }
+.tank-photo-source, .tank-photo-editor-stage {
+  display: grid;
+  place-items: center;
+  height: 302px;
+  padding: 9px;
+  border: 1px solid #d4dfe6;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.tank-photo-upload { display: grid; gap: 10px; }
+.tank-photo-source { background: #f4f7fa; border-style: dashed; align-content: center; gap: 6px; }
+.tank-photo-source img { display: block; max-width: 100%; max-height: 252px; object-fit: contain; }
+.tank-photo-drop-copy { display: grid; gap: 3px; text-align: center; pointer-events: none; }
+.tank-photo-drop-copy small { color: #577080; font-size: 11px; }
+.tank-photo-upload[data-dragging] .tank-photo-source { background: #e0f3ef; border-color: #067769; outline: 2px solid #9bc8bd; }
+.tank-photo-upload[data-dragging] .tank-photo-drop-copy p { color: #005954; }
+.tank-photo-checker {
+  background: conic-gradient(#e3eaf0 25%, #f8fafb 0 50%, #e3eaf0 0 75%, #f8fafb 0) 0 0 / 18px 18px;
+}
+.tank-photo-paint { position: relative; }
+.tank-photo-paint canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; }
+.tank-photo-crop { position: absolute; border: 1px dashed #00645e; box-shadow: 0 0 0 650px #10283824; pointer-events: none; }
+.tank-photo-crop i { position: absolute; width: 7px; height: 7px; border: 1px solid #00645e; background: #fff; }
+.tank-photo-crop i:nth-child(1) { top: -3px; left: -3px; }
+.tank-photo-crop i:nth-child(2) { top: -3px; right: -3px; }
+.tank-photo-crop i:nth-child(3) { bottom: -3px; left: -3px; }
+.tank-photo-crop i:nth-child(4) { bottom: -3px; right: -3px; }
+.tank-photo-dialog button, .tank-photo-actions button {
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 13px;
+  color: #203d4e;
+  background: #fff;
+  border: 1px solid #bdcfd9;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.tank-photo-dialog button:disabled { opacity: .5; cursor: default; }
+.tank-photo-dialog button[aria-pressed="true"] { color: #005954; background: #e0f3ef; border-color: #9cbfb8; }
+.tank-photo-dialog .tank-photo-close { font-size: 23px; line-height: 1; }
+.tank-photo-tools { display: flex; gap: 5px; flex-wrap: wrap; }
+.tank-photo-view-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.tank-photo-view-buttons button { display: grid; gap: 2px; text-align: start; white-space: normal; }
+.tank-photo-view-buttons span { color: #496477; font-size: 11px; }
+.tank-photo-view-buttons + .tank-photo-upload .tank-photo-source { height: 202px; }
+.tank-photo-view-buttons + .tank-photo-upload .tank-photo-source img { max-height: 155px; }
+.tank-photo-live { border: 1px solid #d4dfe6; border-radius: 7px; overflow: hidden; }
+.tank-photo-live :is(.final-presentation, .final-presentation-hero, .final-carton-scene, .board-box-scene, .rack-scene) { border: 0; box-shadow: none; padding: 0; margin: 0; }
+.tank-photo-live :is(.board-box-scene-heading, .rack-scene-heading, .preview-toolbar, .scene-structure-notice, .rack-scene-caption, .rack-scene > p) { display: none; }
+.tank-photo-live :is(.final-carton-stage, .board-box-render-stage, .rack-stage) { height: 300px; min-height: 0; margin: 0; }
+.tank-photo-live :is(.board-box-callouts, .rack-dimension-overlay) { display: none; }
+.tank-photo-transform { display: flex; align-items: center; gap: 12px; }
+.tank-photo-result { display: block; width: 68px; height: 68px; object-fit: contain; border: 1px solid #d4dfe6; border-radius: 6px; }
+.tank-photo-settings { display: grid; flex: 1; gap: 6px; min-width: 0; }
+.tank-photo-settings label { display: flex; align-items: center; gap: 7px; font-size: 12px; }
+.tank-photo-settings input { flex: 1; min-width: 0; width: auto; min-height: 20px; padding: 0; accent-color: #00645e; }
+.tank-photo-settings output { min-width: 40px; text-align: right; }
+.tank-photo-settings button { justify-self: start; }
+.tank-photo-preview-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.tank-photo-preview-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tank-photo-colors { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; }
+.tank-photo-colors > span { flex-shrink: 0; padding-top: 4px; color: #365063; }
+.tank-photo-color-swatches { display: flex; flex-wrap: wrap; gap: 5px; }
+.tank-photo-dialog .tank-photo-color-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; font-size: 12px; border-radius: 999px; }
+.tank-photo-swatch { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 1px solid #00000033; flex-shrink: 0; }
+.tank-photo-swatch--original { background: conic-gradient(#e6b85c 0 120deg, #5ea67a 120deg 240deg, #5294c9 240deg 360deg); }
+.tank-photo-dialog .tank-photo-mode-status { padding: 7px 10px; border-radius: 6px; font-size: 12px; background: #f2f6f9; color: #244156; border: 1px solid #d4dfe6; }
+.tank-photo-dialog .tank-photo-mode-status--top,
+.tank-photo-dialog .tank-photo-mode-status--three-view { background: #e8f5f2; color: #00554f; border-color: #b4d8d0; }
+.tank-model-panel { display: grid; gap: 8px; padding: 10px 12px 12px; }
+.tank-model-panel .field-hint { margin: 0; font-size: 12px; line-height: 1.45; color: #4c6475; }
+.tank-model-summary { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border: 1px solid #d4dfe6; border-radius: 7px; background: #f7fafc; }
+.tank-model-thumb { width: 44px; height: 44px; object-fit: contain; border-radius: 5px; border: 1px solid #d4dfe6; flex-shrink: 0; }
+.tank-model-meta { display: grid; gap: 3px; min-width: 0; }
+.tank-model-meta strong { font-size: 12px; color: #163245; }
+.tank-model-meta small { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: #486174; }
+.tank-model-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.tank-model-trigger { flex: 1; padding: 7px 10px; font: inherit; font-size: 12px; font-weight: 600; color: #0b4a6f; background: #eef6fc; border: 1px solid #b8d3e8; border-radius: 6px; cursor: pointer; }
+.tank-model-trigger:hover { background: #e0f0fb; }
+.tank-model-reset { padding: 7px 10px; font: inherit; font-size: 12px; color: #486174; background: #fff; border: 1px solid #c6d5df; border-radius: 6px; cursor: pointer; }
+.tank-model-reset:hover { background: #f4f7fa; }
+.tank-photo-dialog .tank-photo-notice { color: #854500; }
+.tank-photo-footer { flex-wrap: wrap; }
+.tank-photo-footer > div { display: flex; gap: 8px; margin-inline-start: auto; }
+.tank-photo-dialog .tank-photo-primary { color: #fff; background: #00645e; border-color: #00645e; font-weight: 700; }
+.tank-photo-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; margin-top: 7px; color: #486174; font-size: 12px; }
+@media (max-width: 880px) {
+  .tank-photo-columns { grid-template-columns: minmax(125px, .6fr) minmax(0, 1.4fr); }
+  .tank-photo-card:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+  .tank-photo-dialog { width: calc(100% - 16px); max-height: calc(100dvh - 16px); }
+  .tank-photo-columns { grid-template-columns: minmax(0, 1fr); }
+  .tank-photo-source { height: 160px; }
+  .tank-photo-source img { max-height: 110px; }
+}

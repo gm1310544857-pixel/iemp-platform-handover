@@ -1,0 +1,203 @@
+import type { Language } from '../i18n/Language';
+import type { GuideTopic } from './types';
+
+export const packagingGuide: Record<Language, GuideTopic[]> = {
+  'zh-CN': [
+    {
+      id: 'pkg-dashboard',
+      title: '包装工作台与四类包装入口',
+      steps: [
+        '在平台首页进入「包装方案设计」。在左侧点击「工作台」，查看壳体纸箱、总成纸箱、围板箱与料架四类包装的进行中方案数量。',
+        '点击对应卡片的「进入设计」，或在包装导航选择类型，进入参数录入与方案生成页面。',
+        '要继续编辑已保存的方案，在「最近修改方案」点击该行的「打开」。也可点「查看全部方案」或左侧「方案管理」，按包装类型、名称或编号查找。',
+        '使用平台顶部 EN／ZH 切换语言，包装工作区和使用说明会一起切换。',
+      ],
+      images: [{file: 'pkg-dashboard.webp', caption: '包装工作台提供四类设计入口、最近方案和方案管理。'}],
+    },
+    {
+      id: 'pkg-shell',
+      title: '壳体纸箱包装',
+      steps: [
+        '从平台首页进入「包装方案设计」，在包装导航选择「壳体纸箱包装」。在「基础信息」填写油箱壳体的外包络长、宽、高（mm），有称重数据时填写单件重量（kg）。练习时可点击「载入 MIA 壳体参考尺寸」。',
+        '在「装载要求」打开「装载模式」。需要比较不同件数时选「自动推荐数量」。单箱件数已确定时选「指定装载数量」，输入正整数。壳体平放时只排一层，指定多层需要核对其他可行朝向和层间支撑。',
+        '展开「间隙参数」，对照方向图输入前、后、左、右、上、下六个方向的预留距离。这里填写的是产品与箱内壁之间的间隙，计算按产品之间紧密排列处理。',
+        '展开「包装结构」，填写「纸板层数」和「纸板厚度」。箱底有效厚度默认跟随纸板厚度。需要单独计算时，展开「高级约束」中的「高级设置」，勾选「箱底有效厚度单独设置」后输入实际厚度。',
+        '在「高级设置」按项目要求填写最长边、短边和外高上限、首选外高、最大层数及搜索预算。用「方案评分偏好」调整装箱数量、利用率、单件箱身体积的排序权重，至少一项大于 0。当搜索达到预算限制时，推荐只覆盖已搜索范围。',
+        '点击参数栏底部的「生成方案」。查看右侧装箱数量、内尺寸和不含盖的箱身外尺寸。在「候选方案」比较朝向、每层件数、尺寸和评价，点击「选择」切换当前方案。若没有可行结果，根据提示检查件数、间隙和尺寸上限，修改后重新生成。',
+      ],
+      images: [{ file: 'pkg-shell.webp', caption: '以 MIA 壳体参考数据生成方案。左侧录入产品和装载模式，右侧比较候选并查看三维箱身。' }],
+      note: '箱盖、整包外形、真实干涉、保护和承载需要通过样件或工程校核确认。',
+    },
+    {
+      id: 'pkg-assembly',
+      title: '总成纸箱包装',
+      steps: [
+        '选择「总成纸箱包装」。输入总成的长、宽、高（mm）及选填的产品重量（kg），图示数据可用「载入 MIA 总成参考尺寸」填入。「装载模式」固定为每箱 1 件，计算沿用输入时的长、宽、高方向。',
+        '展开「间隙参数」，逐项填入前、后、左、右、底部和顶部预留，检查「长度总预留」「宽度总预留」「高度总预留」。如某一方向确实无需预留，可输入 0，随后在结果中复核对应提示。',
+        '如需改用另一种纸板，展开「包装结构」→「纸箱结构参数（高级设置）」，填写纸板层数和有效纸板厚度。系统按产品尺寸加两个相对方向的间隙计算内尺寸，每一维再加两侧纸板厚度计算参考外尺寸，外高包含箱顶和箱底。',
+        '点击「生成方案」核对结果。总成尺寸、间隙、结构更改时会同步重新计算。在「尺寸明细」核对实际剩余空间，在「装载排布」查看单件装箱和三视图，在「约束校验」确认尺寸检查及待验证的防护项。「候选方案」显示本次计算得到的方案。',
+      ],
+      images: [{ file: 'pkg-assembly.webp', caption: '总成纸箱按固定方向每箱装 1 件。「尺寸明细」显示内外尺寸和六方向预留。' }],
+      note: '参考外尺寸请通过样箱复核，并验证内支撑和部件避让。',
+    },
+    {
+      id: 'pkg-board',
+      title: '围板箱包装',
+      steps: [
+        '选择「围板箱包装」。填写产品外包络长、宽、高（mm）和选填的产品重量（kg）。「载入 KO11 演示参数」会同时填写演示尺寸和规则，正式项目应换为项目数据。',
+        '在「基础信息」选择「自动推荐数量」，或者选择「指定装载数量」并填写「实际产品数量」。高度由系统计算时用「自动外高」，已有外高要求时用「手动外高」并输入「外部高度（mm）」。',
+        '展开「间隙参数」，填写长度、宽度方向各一侧的箱壁安装余量、顶部净空及竖向隔板安装间隙。前两项按单侧录入，系统计算两侧余量。',
+        '展开「包装结构」，填写前后左右的油箱固定件厚度、上方缓冲厚度和下方底座高度。前后沿油箱长轴，左右沿宽轴。展开「结构细节」设置水平层板、层间支撑、顶盖和隔板参数。',
+        '展开「高级约束」设定 1～3 层的「层数搜索上限」。必须用实测规格时勾选「仅使用已实测内净尺寸」。取得相应工程确认后再勾选层间承载、顶盖固定和特殊部件防护。',
+        '点击「生成方案」。在「候选方案」比较标准规格、实际数量、朝向及理论利用率，点击要查看行的「选择」。可查看「未入选规格及原因」，并在「尺寸明细」核对已用空间、剩余空间及结构件，在「装载排布」展开「查看围板箱二维工程图」。如果出现拆分建议，先确认单箱容量与建议分箱件数，再确定如何分箱。',
+      ],
+      images: [{ file: 'pkg-board.webp', caption: '使用 KO11 演示参数自动推荐，当前选中 6 件方案。候选表列出装载数量、朝向、尺寸与理论利用率。' }],
+      note: '围板箱按目录规格进行几何预选。实际层间承载、固定、防护和运输仍须工程确认。',
+    },
+    {
+      id: 'pkg-rack',
+      title: '料架包装',
+      steps: [
+        '选择「料架包装」，填写产品长、宽、高（mm）及选填的单件重量（kg）。可先点击「载入 X248 参考演示」，检查示例里带入的包络、间隙、结构占用和外尺寸上限。',
+        '新建料架默认选择「指定装载数量」。填写「指定总数量」，可指定 2、3、4 层或自动选层。总件数至少 2，且能按层数均分，各层件数和朝向一致。切换到「自动推荐数量」可比较候选，需填写最大外长度和最大外宽度。',
+        '展开「间隙参数」，填写前后左右及下方预留，以及同层产品的长向、宽向相邻间隙。「上方预留距离」是下层油箱顶面到上层支撑底面的净空，每两层之间计一次。前后对应料架长度方向，左右对应宽度方向。',
+        '展开「包装结构」，填写前后左右的框架占用、底座及脚轮总高度、层间支撑结构厚度和顶部框架高度。空白或 0 按理论占用计算，请在结果里核对结构待确认项。在「高级约束」按项目需要填写最大外长度、最大外宽度和最大外高度。指定装载数量时，三项均可留空。',
+        '点击「生成方案」。系统比较原始方向与水平旋转 90°，并列出满足约束的候选方案。指定数量时，选择「自动选层」可比较不同层数。根据校验结果调整外尺寸上限、装载数量、层数或间隙后再生成。重量有录入时，「尺寸明细」的产品总重量只统计油箱。',
+        '三维区的「尺寸标注」可切换料架外尺寸、料架内尺寸、单件油箱或关闭。进入「装载排布」，用「俯视查看层数」从下往上核对每一层的行列、件数和方向。',
+      ],
+      images: [
+        { file: 'pkg-rack.webp', caption: 'X248 演示选择 4 层、8 件。右侧显示料架内外尺寸及带尺寸标注的三维示意。' },
+        { file: 'pkg-layout.webp', caption: '「装载排布」中的正视图、侧视图和分层俯视图。' },
+      ],
+      note: '尺寸初算完成后，需另行校核钢结构、承载、焊接、定位及运输安全。',
+    },
+    {
+      id: 'pkg-review',
+      title: '查看结果、切换视图和导出',
+      steps: [
+        '平台内打开包装工作区后，可在页头用「左侧导航」切换包装导航位置。',
+        '先从概览核对件数、各层件数及内外尺寸，再依次查看「尺寸明细」「装载排布」「约束校验」「候选方案」。可以在候选表中横向滚动查看各列。壳体、围板箱、料架改参后如果出现「图示仍对应上一次计算结果」，先点击「生成方案」更新结果。',
+        '在三维预览中拖动旋转，滚轮缩放，点击「重置视角」恢复初始构图。壳体、总成和围板箱可切换「成品外观」「内部显示」，再次点击当前模式回到剖切示意。按「标注」开关查看标记，点击「大图预览」展开，按 Esc 或点击「关闭大图」返回。',
+        '在「装载排布」查看正、侧、俯视图。多层结果可通过「俯视查看层数」逐层核对件数。正视和侧视可能有重叠，核对单层件数时使用俯视图。结合「约束校验」区分几何通过项和工程待确认项。',
+        '壳体纸箱可以「导出 JSON」获取当前候选及输入快照，「导出 CSV」比较候选，或点击「打印报告」并在浏览器打印界面选择另存为 PDF。围板箱可导出当前候选的 JSON、含排布和 BOM 的 CSV，以及 SVG 工程示意。总成纸箱和料架可通过「方案管理」导出已保存方案的 JSON。',
+      ],
+      images: [{ file: 'pkg-preview.webp', caption: '壳体纸箱的大图预览。上方控制视图模式、标注与视角，按 Esc 关闭。' }],
+    },
+    {
+      id: 'pkg-manage',
+      title: '新建、保存与管理方案',
+      steps: [
+        '进入要操作的包装类型，使用结果区上方的「方案操作」工具栏。「新建方案」会载入该类型的空白参数。如果有未保存编辑，先保存或在确认框选择放弃当前更改。',
+        '填写参数，并按需生成及选中候选。点击「保存方案」，填写方案名称和选填的方案编号，点击「保存」。可以保存未计算的草稿，也可一起保存计算结果和当前候选。打开已保存方案，修改后再保存会增加版本。「另存为」会建立独立记录。',
+        '从左侧导航进入「方案管理」，切换「进行中」或「已归档」，选择包装类型，或按名称、编号搜索。目标行可「打开」最新版本、「复制」独立方案，或「导出 JSON」下载已保存记录。',
+        '进入该行「历史记录」，按版本号、修改人及时间定位所需版本，点击「打开版本」核对参数和结果。恢复旧版本时，在工具栏点击「恢复为新版本」并确认保存，系统将已打开的历史快照保存为新的版本。',
+        '点击「归档」可将记录移出进行中列表。需要继续编辑时，在「已归档」列表找到目标方案，点击「恢复」再打开。确需永久清理时，在正确的方案行点击「删除」，核对名称后点击「确认删除」，方案和历史版本都会被删除。',
+      ],
+      images: [
+        { file: 'pkg-save.webp', caption: '「保存方案」窗口。输入名称、选填编号，然后点击「保存」。' },
+        { file: 'pkg-manage.webp', caption: '「方案管理」集中查询四种包装类型，可逐行打开、复制、查看历史、导出、归档或删除。' },
+        { file: 'pkg-history.webp', caption: '历史记录列出版本、修改人和保存时间。点击「打开版本」载入对应快照。' },
+      ],
+      note: '保存、复制、归档、恢复和删除需有写入权限。平台账号模式下请以相应账号登录。',
+    },
+  ],
+  en: [
+    {
+      id: 'pkg-dashboard',
+      title: 'Packaging dashboard and design tools',
+      steps: [
+        'Open Packaging Design from the platform home. Select Dashboard in the packaging sidebar to see the number of active plans for shell cartons, assembly cartons, pallet boxes, and racks.',
+        'Select the design action on a card or choose a packaging type in the navigation to enter parameters and generate a plan.',
+        'To continue working on a saved plan, select Open under Recently modified plans. Use View all plans or Manage plans to find it by packaging type, name, or code.',
+        'Use EN or ZH in the platform header to switch the language of the packaging workspace and this guide together.',
+      ],
+      images: [{file: 'pkg-dashboard.webp', caption: 'The packaging dashboard links to the four design tools, recent plans, and plan management.'}],
+    },
+    {
+      id: 'pkg-shell',
+      title: 'Shell carton packaging',
+      steps: [
+        'Open Packaging Design from the platform home and select Shell Carton Packaging. Under Basic information, enter the shell’s bounding length, width, and height (mm) and the optional unit weight (kg). Select Load MIA shell reference dimensions to practice with a sample.',
+        'Open Loading mode under Loading requirements. Choose Automatic quantity recommendation to compare quantities, or choose Specified loading quantity and enter a positive whole number. Flat shells are limited to one layer. For multiple layers, check the feasible orientations and layer support.',
+        'Expand Clearance parameters. Use the diagram to enter front, rear, left, right, top, and bottom clearance from the carton walls. The calculation packs the products tightly together.',
+        'Expand Packaging structure and enter the board ply count and thickness. The effective bottom thickness normally follows the board thickness. To set it separately, expand Advanced settings under Advanced constraints, enable the separate bottom thickness setting, and enter the actual value.',
+        'In Advanced settings, specify the maximum long side, short side, and outer height, the preferred height, the maximum layers, and the search budget as needed. Set the scoring weights for quantity, utilization, and carton body volume per unit. At least one weight must be positive. If the budget is reached, the recommendation covers the candidates searched so far.',
+        'Select Generate plan at the bottom of the form. Review the quantity, inner dimensions, and outer carton body dimensions excluding the lid. In Candidate plans, compare orientation, pieces per layer, dimensions, and evaluation. Select a row to view its result. If no candidates appear, check the quantity, clearances, and dimension limits and generate again.',
+      ],
+      images: [{ file: 'pkg-shell.webp', caption: 'Shell carton with MIA sample data. Enter the parameters on the left, then compare candidates and inspect the 3D carton on the right.' }],
+      note: 'Verify the lid, complete package dimensions, interference, protection, and load capacity using a sample or engineering checks.',
+    },
+    {
+      id: 'pkg-assembly',
+      title: 'Assembly carton packaging',
+      steps: [
+        'Select Assembly Carton Packaging. Enter the assembly length, width, and height (mm) and the optional weight (kg). Select Load MIA assembly reference dimensions to use the illustrated sample. Packing is fixed at one assembly per carton in the original orientation.',
+        'Expand Clearance parameters and enter front, rear, left, right, bottom, and top clearance. Review the total allowance along each axis. Enter 0 for a direction that needs no allowance and check the corresponding warning in the result.',
+        'To use a different board, open Packaging structure and expand Carton structure parameters (advanced settings). Enter the number of plies and effective board thickness. Inner dimensions equal product dimensions plus the two opposing clearances. Reference outer dimensions also include board thickness on both sides, including the top and bottom.',
+        'Select Generate plan and inspect the result. Changes to the product, clearances, or structure update the calculation. Review remaining space in Dimension details, the rendering and three views in Loading layout, and dimension and pending protection checks in Constraint checks. Candidate plans lists the calculated carton.',
+      ],
+      images: [{ file: 'pkg-assembly.webp', caption: 'Assembly carton in a fixed orientation with one unit. Dimension details shows the inside and outside dimensions and clearance.' }],
+      note: 'Check the reference outer dimensions, internal supports, and clearance around components with a sample carton.',
+    },
+    {
+      id: 'pkg-board',
+      title: 'Pallet box packaging',
+      steps: [
+        'Select Pallet Box Packaging. Enter the product bounding length, width, and height (mm) and the optional weight (kg). Load KO11 demo parameters fills in sample dimensions and rules. Replace them with project data for actual use.',
+        'Choose Automatic quantity recommendation, or choose Specified loading quantity and enter the actual product quantity. Select Automatic outer height to let the system calculate it, or Manual outer height and enter the required dimension (mm).',
+        'In Clearance parameters, enter the wall installation allowance for length and width, top clearance, and vertical partition installation gap. The wall allowance is entered for one side and counted on both sides by the calculation.',
+        'In Packaging structure, enter the front, rear, left, and right fixture thicknesses, top cushion thickness, and bottom base height. Front and rear follow the tank length. Left and right follow the tank width. Open Structure details to set horizontal boards, interlayer supports, the lid, and partitions.',
+        'Under Advanced constraints, set the layer search limit from 1 to 3. Enable the measured inner dimensions filter if required. Mark interlayer load bearing, lid fastening, and protection of special components confirmed after the relevant engineering checks.',
+        'Select Generate plan. In Candidate plans, compare box specifications, actual quantities, orientations, and theoretical utilization, then select a row. Review excluded specifications and reasons, used and remaining space, and structural components. Open the 2D engineering drawing in Loading layout. If the tool suggests splitting the load, review capacity and quantities per box before deciding how to pack.',
+      ],
+      images: [{ file: 'pkg-board.webp', caption: 'KO11 demo in automatic mode with a six-unit candidate selected. Compare quantities, orientations, dimensions, and theoretical utilization.' }],
+      note: 'The pallet box calculation selects standard sizes based on geometry. Verify load bearing, fastening, protection, and transport safety separately.',
+    },
+    {
+      id: 'pkg-rack',
+      title: 'Rack packaging',
+      steps: [
+        'Select Rack Packaging. Enter product length, width, and height (mm) and the optional unit weight (kg). Select Load X248 reference demo to experiment with sample dimensions, clearances, structural allowances, and outer dimension limits.',
+        'New racks default to Specified loading quantity. Enter the total and select 2, 3, or 4 layers, or let the system choose. The total must be at least two and divisible by the layer count. All layers have the same orientation and quantity. To compare candidates with Automatic quantity recommendation, enter the maximum outer length and width.',
+        'Open Clearance parameters. Enter the front, rear, left, right, and bottom clearances, plus the lengthwise and widthwise gaps between tanks on the same layer. Top clearance is measured from the lower tank top to the underside of the upper support and is counted once per adjacent pair of layers. Front and rear follow the rack length. Left and right follow its width.',
+        'Under Packaging structure, enter frame allowances at the front, rear, left, and right, total base and caster height, interlayer support thickness, and top frame height. Blank or zero values are treated as zero for the theoretical calculation. Under Advanced constraints, enter any project limits on outer length, width, and height. In specified quantity mode, all three fields may be left blank.',
+        'Select Generate plan. The system compares the original orientation and a 90° horizontal rotation and lists the feasible candidates. For a specified quantity, choose Automatic layer selection to compare different layer counts. If checks fail, edit the limits, quantity, layers, or gaps and generate again. Total product weight in Dimension details counts the tanks only.',
+        'In the 3D preview, use Dimension labels to switch among outer rack dimensions, inner rack dimensions, single-tank dimensions, and no labels. In Loading layout, select a layer in the top-view list and verify its rows, columns, quantity, and orientation from bottom to top.',
+      ],
+      images: [
+        { file: 'pkg-rack.webp', caption: 'X248 sample with eight units on four layers. The workbench shows inner and outer dimensions and an annotated 3D rack.' },
+        { file: 'pkg-layout.webp', caption: 'Front, side, and layer-by-layer top views in Loading layout.' },
+      ],
+      note: 'Check the steel structure, load capacity, welds, positioning, and transport safety after the preliminary calculation.',
+    },
+    {
+      id: 'pkg-review',
+      title: 'Review results, change views, and export',
+      steps: [
+        'In the platform packaging workspace, use Sidebar navigation to move the four packaging types between the sidebar and the top navigation.',
+        'Check the quantity, units per layer, and inside and outside dimensions in the overview. Open Dimension details, Loading layout, Constraint checks, and Candidate plans for further detail. Scroll horizontally in a wide candidate table. After editing shell, pallet box, or rack parameters, select Generate plan again if the preview still shows the previous result.',
+        'Drag the 3D preview to rotate it and use the mouse wheel to zoom. Select Reset view to restore the initial framing. For cartons and pallet boxes, switch between the finished exterior and interior views, and select an active mode again to return to the cutaway view. Toggle annotations as needed. Open the large preview and select Close preview or press Esc to return.',
+        'In Loading layout, check the front, side, and top views. Use the top-view layer selector for multi-layer results. The front and side views can contain overlapping projections, so use the top view to check the number of units in a layer. Review geometry checks and pending engineering items in Constraint checks.',
+        'For a shell carton, Export JSON includes the selected candidate and input snapshot, Export CSV lists candidates for comparison, and Print report opens the browser dialog where you can save as PDF. For pallet boxes, export the selected candidate as JSON, layout and BOM as CSV, or drawings as SVG. For assembly cartons and racks, export the saved plan as JSON from Manage plans.',
+      ],
+      images: [{ file: 'pkg-preview.webp', caption: 'Large shell carton preview. Use the top controls to change the view, toggle annotations, or reset the camera. Press Esc to close it.' }],
+    },
+    {
+      id: 'pkg-manage',
+      title: 'Create, save, and manage plans',
+      steps: [
+        'Select a packaging type and find the Plan actions toolbar over the workbench. New plan opens the blank parameters for that type. Save any edits first or confirm that you want to discard them.',
+        'Enter your parameters and generate and select a candidate if needed. Select Save plan, enter a plan name and optional plan code, then select Save. A saved record can contain a draft or include the result and selected candidate. Saving changes to an existing plan creates a revision. Save as creates a separate record.',
+        'Open Manage plans from the sidebar. Choose Active or Archived, filter by packaging type, or search by name or code. Select Open to load the latest revision, Copy to make an independent plan, or Export JSON to download the saved record.',
+        'Open Version history, find the revision by number, author, or date, then select Open version to review its inputs and result. To use it again, select Restore as new version in the toolbar and confirm. This saves the opened snapshot as a new revision.',
+        'Select Archive to move the plan out of the active list. To resume work, find it under Archived and select Restore. To remove a record permanently, select Delete, verify the plan name, and select Confirm deletion. This removes the plan and its history.',
+      ],
+      images: [
+        { file: 'pkg-save.webp', caption: 'Save plan dialog. Enter the name and optional code, then select Save.' },
+        { file: 'pkg-manage.webp', caption: 'Manage plans across all four packaging types. Open, copy, view history, export, archive, or delete plans from their rows.' },
+        { file: 'pkg-history.webp', caption: 'Version history lists each revision, its author, and its save date. Open version loads the corresponding snapshot.' },
+      ],
+      note: 'Saving, copying, archiving, restoring, and deleting require write access. Sign in with an appropriate account when login is enabled.',
+    },
+  ],
+};

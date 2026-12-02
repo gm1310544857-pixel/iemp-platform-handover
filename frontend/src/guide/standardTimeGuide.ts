@@ -1,0 +1,423 @@
+import type { Language } from '../i18n/Language';
+import type { GuideTopic } from './types';
+
+export const standardTimeGuide: Record<Language, GuideTopic[]> = {
+  'zh-CN': [
+    {
+      id: 'st-dashboard',
+      title: '工作台与当前项目',
+      steps: [
+        '在平台首页点击「标准工时与产线优化」，在左侧打开「工作台」。用顶部项目下拉框切换当前项目，检查名称、编号和方案版本。',
+        '在项目横幅下核对整线 CT（秒／件）、UPH（件／小时）、人工线平衡率、工位线平衡率和工位节拍。点击「节拍分析」查看详细结果，或点「进入工艺配置」编辑作业分配。',
+        '从「最近修改项目」点项目名称打开工艺配置，或点「全部项目」进入项目管理。右上方的标准工序和项目计数也可跳转到相应列表。',
+      ],
+      images: [{file: 'st-dashboard.webp', caption: '顶部切换项目，工作台显示当前保存版本的节拍和瓶颈工位。'}],
+    },
+    {
+      id: 'st-library',
+      title: '标准工时库的查询、维护与删除',
+      steps: [
+        '在左侧「基础数据」打开「标准工时库」。这是全项目共用的基础库，直接按工序查询。各项目已保存的配置使用引用当时的工时快照。',
+        '进入「标准工时库」，按类别、状态或工序编号／名称筛选。点击工序编号、名称、工时或修改时间表头可排序。底部可切换每页条数和前后页。',
+        '点击「新增工序」，选择工序类别，填写唯一工序编号、原始工序名称及最终标准工时（秒，最多三位小数）。按需补充中文名称和备注，选择状态后点击「保存标准工时」。',
+        '选中目标行的「编辑」可修改字段并填写变更原因。点复制图标可基于该条记录填写新编号再保存。用「停用」或「启用」调整选用状态。停用后历史项目仍可读取已保存的工时快照。',
+        '点击表格中的工序编号，或点击右侧「详情与变更记录」。核对项目引用、字段修改前后值、操作者、时间与原因。点击引用项目名称可直接打开工艺配置。',
+        '永久清理工时时，点对应行「删除」，核对工序编号和名称，再点「确认删除」。工时及变更记录会一并清理。被项目、历史方案或工艺规则引用的工序，请用「停用」保留引用。',
+      ],
+      images: [
+        {file: 'st-library.webp', caption: '全局工时库支持搜索、筛选和逐行编辑、复制、停用及删除。'},
+        {file: 'st-operation-editor.webp', caption: '新增工序时录入最终工时，单位为秒。'},
+        {file: 'st-library-delete.webp', caption: '删除标准工时时核对工序编号、名称和引用限制。'},
+      ],
+    },
+    {
+      id: 'st-categories',
+      title: '工序分类的新增、查询、编辑与删除',
+      steps: [
+        '打开「工序分类」。输入分类编码或显示名称搜索，可按「已启用」或「已停用」筛选。分类与工时库一样供所有项目共用。',
+        '点击「新增分类」，填写唯一的分类编码、显示名称、排序和状态，再点「保存分类」。排序影响工时库和工序选择器中的分类顺序。',
+        '在目标分类行点「编辑」，修改显示名称、排序或状态后保存。分类编码在创建后固定。',
+        '点对应行「删除」，核对分类后点「确认删除」。分类下仍有工序时，先在工时库调整这些工序的分类。需要保留历史方案或工艺规则引用时，可编辑分类并设为「已停用」。',
+      ],
+      images: [
+        {file: 'st-categories.webp', caption: '按分类编码、名称和启用状态查找分类，直接在目标行编辑或删除。'},
+        {file: 'st-category-delete.webp', caption: '只可确认删除没有工序且未被历史方案或工艺规则引用的分类。'},
+      ],
+    },
+    {
+      id: 'st-transfer',
+      title: '标准工时批量导入与导出',
+      steps: [
+        '打开「导入导出」，可下载「空白导入模板」或用「全库 Excel」「全库 CSV」导出。也可从「标准工时库」页头下载模板或进入「导入工时」。',
+        '按模板填入类别、工序编号、原始名称、最终工时及可选备注。点击「选择导入文件」，上传 .xlsx、UTF-8 .csv 或种子格式 .json（上限 12 MB）。原始工时 Excel 读取 Standard Time Database 工作表。',
+        '点击「解析并预览」，检查新增、更新、跳过和错误行，核对新旧秒数。已有编号默认跳过。确需覆盖时勾选「允许更新已存在的工序编号」并重新预览。更正文件错误后重新上传。',
+        '点击「确认导入」并在提示框确认。返回工时库按编号检索，核对导入条目和版本。批量写入仅处理预览中可新增或更新的行。',
+        '在工时库按条件筛选后，使用页头的 Excel／CSV 导出下载筛选结果。只导出部分时，勾选目标行、表头复选框（本页）或「全选筛选结果」，然后点击「导出所选 Excel」或「导出所选 CSV」。',
+      ],
+      images: [{file: 'st-transfer.webp', caption: '导入导出页面提供模板、全库下载、文件选取和导入预览。'}],
+    },
+    {
+      id: 'st-projects',
+      title: '项目创建、编辑、复制、归档与删除',
+      steps: [
+        '打开「项目管理」，用编号或名称搜索，或用「进行中」「已归档」切换列表。点击项目名或「配置」进入项目配置。',
+        '点击「新建项目」，将创建方式设为「从空白创建」，填写唯一项目编号、名称及大于零的目标 CT，按需填写产品型号和备注，点击「创建项目」。',
+        '如需沿用已有工位、资源、工序和工时快照，在新建弹窗选「复制已有项目」并选来源，或点源项目行的「复制」。核对继承的参数，填写新的项目编号后提交。',
+        '点击项目行「编辑」，修改编号、名称、目标 CT、型号或备注，点击「保存修改」。修改保存为新版本，随后可在「历史记录」查看。',
+        '点击「归档」暂停项目编辑，项目转入「已归档」，配置和历史方案仍可查阅。要继续编辑，在「已归档」找到项目并点击「恢复」。确需永久清理时，点击「删除」，核对项目名称、配置、历史版本、路线草稿和优化记录的清理范围后确认。如有正在求解的运行，先等待结束或取消求解。',
+        '点击目标项目行的「导出 Excel」，下载该项目当前保存版本的报告。',
+      ],
+      images: [
+        {file: 'st-projects.webp', caption: '项目管理按状态和关键词筛选，行内提供配置、历史和维护操作。'},
+        {file: 'st-new-project.webp', caption: '新建项目可从空白创建，也可从已有项目复制。'},
+      ],
+    },
+    {
+      id: 'st-versions',
+      title: '项目版本、基础工时更新与版本导出',
+      steps: [
+        '在「项目管理」点击项目行的「历史记录」，或在「工艺配置」点击「保存记录」。在版本表中核对版本、保存时间、操作者和整线 CT，点击「查看快照」核对该版本的指标、作业分配和引用的工时。',
+        '要检查基础库的新版工时，在「工艺配置」先保存当前编辑，再点击「检查基础工时更新」。逐行核对旧值、新值、差值和版本，停用工序会沿用原快照。',
+        '确认采用可用更新后填写新项目编号和名称，点击「应用并新建方案」。打开新项目核对工时，源项目仍保留原有记录。普通复制沿用来源项目快照。',
+        '要输出项目工艺配置表，在「工艺配置」点击「导出 Excel」。如有未保存内容，先「保存项目」再导出，或用「导出已保存方案」直接下载已有版本。节拍分析和候选方案各有对应的报表入口。',
+      ],
+      images: [{file: 'st-project-version.webp', caption: '在保存记录中打开项目版本，可查看当时的指标、作业分配和工时快照。'}],
+    },
+    {
+      id: 'st-configuration',
+      title: '工艺配置、工位资源与工序编辑',
+      steps: [
+        '选定项目后打开「工艺配置」，核对「项目参数」。在「工序配置明细」点「工位管理」，输入编号或使用推荐 ST 编号，点击「添加工位」。在「资源管理」选择人工或机器、填写编号或用推荐 OP／M 编号，点击「添加资源」。机器人、自动化及检测设备选机器。',
+        '在工位或资源管理中使用「改编号」、上移、下移和移除调整清单。移除已被工序引用的项目时先改派对应的工序。完成后点「完成」回主表。',
+        '需要逐行设置时点「添加空白行」，为该行选类别、工序、工位和执行资源。选择工序后自动带出工序信息、秒数和版本。同一工序可多次分配。',
+        '用「按工艺顺序」或「按工位分组」切换查看方式，通过编号或名称搜索。分组时可查看站内工序、资源和预估 CT，并可拖动行把手至目标工位标题或目标行。',
+        '用单行的复制、上移、下移、删除按钮调整。批量处理时勾选多行，选目标工位或资源并执行指定操作，也可批量复制、移动或删除。在编辑区可用 Ctrl+C、Ctrl+V、Delete、Ctrl+Z 执行复制、打开粘贴、删除确认、撤销。',
+        '补齐待配置行后查看实时试算结果及错误提示，确认工序顺序、目标 CT 与资源分配。点击「保存项目」，等待版本标识更新。',
+      ],
+      images: [{file: 'st-configuration.webp', caption: '工序配置明细提供工位和资源管理、添加工序、粘贴导入及逐行编辑。'}],
+    },
+    {
+      id: 'st-configuration-plans',
+      title: '保存工艺配置方案与跨项目导入',
+      steps: [
+        '在来源项目的「工艺配置」点「保存项目」，然后点「保存为方案」。核对项目版本和工序数，输入可辨认的方案名称，点「保存方案」。',
+        '在目标项目打开「工艺配置」。先保存当前编辑，再点「导入方案」。按名称、来源项目和版本选择工艺配置方案，核对工序、工位、资源数量及目标项目。',
+        '点「确认导入」。方案中的工序、工位和资源会替换目标项目的对应配置并产生新版本。目标项目沿用其名称、编号与目标 CT，旧配置可在「保存记录」查阅。',
+      ],
+      images: [{file: 'st-config-plan.webp', caption: '导入前核对来源版本、配置数量与将写入的目标项目。'}],
+    },
+    {
+      id: 'st-assignment-import',
+      title: '批量选工序与 Excel 粘贴配置',
+      steps: [
+        '在「工艺配置」点击「添加工序」。选择目标工位和资源，按编号或名称搜索，也可切换分类。勾选所需工序并填数量，跨分类勾选会保留。点「预览添加」，核对工序、数量与分配，点「确认添加」。',
+        '工位或资源暂不确定时可选「待分配」先添加，再在配置表中逐行或批量分配。保存项目之前需补全。',
+        '从 Excel 复制工序编号、工位、资源三列，按需附类别、顺序列。点击「粘贴导入」，把内容贴入「Excel 粘贴内容」。工位和资源应先在本项目建立。',
+        '核对「首行是表头」和「列映射」，检查「匹配预览」的工序、顺序、工位、资源及校验状态。更正无匹配、未建资源或重复映射等问题，点「确认加入配置」。',
+        '回到配置表核对新行，按需要调整顺序和分配，点击「保存项目」。添加及粘贴动作先写入当前草稿。',
+      ],
+      images: [
+        {file: 'st-assignment-picker.webp', caption: '从工时库勾选工序并核对待添加的工位、资源和数量。'},
+        {file: 'st-paste.webp', caption: '从 Excel 粘贴后，可核对表头、列映射和逐行校验。'},
+      ],
+    },
+    {
+      id: 'st-route',
+      title: '工艺流程图、分支、自由工序与路线发布',
+      steps: [
+        '先保存「工艺配置」，再打开「工艺路线配置」。查看工艺流程图，可点击节点查看工序和工时，点击分支组查看该组内工序及「工艺配置已选」标记。需要重置图样时，可点击「载入标准方案」（可用时）。',
+        '在流程图拖动组名或工序名，放到目标节点的「前」「后」或「同级」。同级工序共享前后约束，同级内可调整相对顺序。也可开启「连线模式」，把起点拖到终点建立连接，或点连线箭头删除该关系。',
+        '通过「新增工序」搜索工时库，将工序放到路线编辑器，再按需拖入工艺链。可用「设置产品路线」或分支详情维护分支名称与组内工序。实际生产采用的分支工序在工艺配置中选择。',
+        '在「自由工序池」点击「手动添加」选择备选工序，或把可移动工序拖入池中。需要插入时拖到前／后位置，也可拖到一行右侧空白接在末尾。点「多选」按插入顺序选择，再拖动已选项到「前」或「后」。在「查看自由工序规则」核对池内规则。',
+        '移除不需要的自由工序时，点其名称旁的垃圾桶，再点「删除工序」。此操作更新当前路线编辑内容，标准工时库仍保留该工序。可通过「撤销上一步」或「已移除工序」恢复。',
+        '用节点旁的移除按钮整理路线，或打开「已移除工序」恢复为独立节点。「撤销上一步」可撤销最近一次路线编辑。分支工序的详情中可在适用时点「放回分支组」。',
+        '点击「保存路线草稿」。在「草稿试算」检查参与计算的工序、CT 和校验提示，如有待分配工序，按提示完成配置后再试算。可从「历史草稿 → 查看草稿 → 加载到编辑器」继续修改已有草稿。',
+        '试算通过后点击「应用路线」，在「确认发布工艺路线」中点击「确认应用」。核对新版本。线平衡按已发布优先级排程，作业清单由已保存的工艺配置决定。',
+      ],
+      images: [
+        {file: 'st-route.webp', caption: '自由工序池、路线节点、互斥分支及工序连线。'},
+        {file: 'st-route-pool-delete.webp', caption: '在自由工序池删除当前路线的备用工序。'},
+        {file: 'st-route-preview.webp', caption: '保存路线草稿后核对参与试算的工序，确认无误再应用路线。'},
+      ],
+    },
+    {
+      id: 'st-analysis',
+      title: '节拍分析、负荷明细与报告',
+      steps: [
+        '在左侧打开「节拍分析」，通过页头核对当前项目。查看整线 CT、UPH、人工线平衡率、工位线平衡率、工作站数和人员数量。',
+        '工位线平衡率＝各工位实际占用时间合计 ÷（工作站数 × 实际整线 CT）。同一工位内重叠作业时间计一次。人工线平衡率按人工总工时、参与人数和实际 CT 计算。',
+        '在「工位节拍」对照各站柱形和目标 CT 参考线，识别瓶颈。「操作员负荷」以整线 CT 为参考。向下看工位及人员明细、目标差值、跨工位共享资源提示和机器负荷。',
+        '点「工艺配置」修改分配并保存，再返回分析查看新版结果。点页头「导出 Excel」下载当前保存方案的报告，按导出版本与报告数据核对。',
+      ],
+      images: [{file: 'st-analysis.webp', caption: '节拍分析的六项指标，含工位线平衡率和工作站数。下方并排显示工位节拍和操作员负荷。'}],
+    },
+    {
+      id: 'st-optimization',
+      title: '线平衡自动优化',
+      steps: [
+        '先保存「工艺配置」。若调整过工序先后关系，须先在「工艺路线配置」应用已校验的草稿。打开「线平衡优化」，核对当前项目、原方案站数、人数、CT 和瓶颈，再开始求解。',
+        '设备按已保存的物理点位参加运算，每台设备同一时刻执行一道任务。',
+        '在「自动优化」选择目标。「最少工作站优化」通过合并相邻站减少站数，保持完整工艺段和当前人数。「最少人员优化」保留作业点，尝试跨站调配人员。「综合优化」可选「人数优先」「站数优先」或「多方案权衡」。「瓶颈工位优化」在瓶颈及相邻点位调整，保持站数和人数并优先降低整线 CT。',
+        '根据目标，在「工作站数设置」或「人员数量设置」选「自动求解」或「手动指定」。选择手动后填写目标数量。综合优化可分别设置站数和人数。',
+        '可填「本次目标 CT」，留空时采用项目目标。点击「开始优化」等待连续生产排程校验。求解中可点「取消求解」。没有可用候选时，查看求解提示和可能出现的「工作站数量尝试结果」，核对工艺优先级、资源及目标条件后再求解。',
+      ],
+      images: [{file: 'st-optimization.webp', caption: '自动优化目标、策略和本次目标 CT。'}],
+    },
+    {
+      id: 'st-manual-balance',
+      title: '线平衡人工拖拽试排',
+      steps: [
+        '在线平衡页切换「人工拖拽调整」，在「工位负荷看板」对照原作业点、工序、资源与负荷。查看卡片的可跨站、可同站、锁定或配置状态。',
+        '把可移动工序拖到目标卡片前或目标工位的末尾，查看拖动预览。也可点击卡片，选择「目标工位」「目标资源」，再点「移至工位首位」或「调整到末尾」。',
+        '需要试增工作站时，点「新增工作站」后拖入可移动工序。需要减站时先移出该站工序，再用该站的「删除空工作站」操作。',
+        '检查试排后的工位 CT、整线 CT、人员与设备占用及校验提示。可点「撤销」「恢复」、点击调整历史中的步骤，或「放弃调整」回到原分配。',
+        '如需比较合并工作站，点「设置相邻工作站合并」回到自动优化设置。要保留手动分配，点「保存人工草稿」，在结果区继续核对及按条件应用。',
+      ],
+      images: [{file: 'st-manual-board.webp', caption: '工位负荷看板显示工序卡片、资源和操作按钮，可用拖拽试排。'}],
+    },
+    {
+      id: 'st-candidates',
+      title: '对比和导出候选、保存草稿及应用',
+      steps: [
+        '优化结束后，核对「优化前」「优化后」的 CT、UPH、人工线平衡率、工位线平衡率、工作站数和人员数量。有多个结果时用「对比候选方案」切换。',
+        '查看工位节拍及操作员负荷对比、连续生产校验状态与工序分配明细。使用「仅看变动」定位调整后的工序和资源。达到时限时，可按求解状态区分可行结果与已证明最优结果。',
+        '选中候选后点击页头「导出 Excel」。工作簿分「优化前」「优化后」两张表。要保留候选，点「保存为新版本」，填写草稿名称并点「保存草稿」。在「优化历史」打开已有草稿的运行记录，可用「另存方案」。',
+        '核对候选符合项目目标，且连续生产校验通过、基准版本仍有效，再点「应用此方案」，在确认弹窗点「确认应用」。核对页面的新 V 版本。超过项目目标或源版本变化时，按页面提示调整后重新求解。',
+      ],
+      images: [
+        {file: 'st-comparison.webp', caption: '同一候选的优化前后六项指标，并列出本次求解设置。'},
+        {file: 'st-candidate-actions.webp', caption: '在候选工具区保存草稿或应用已验证的方案。Excel 从页面顶部导出。'},
+        {file: 'st-comparison-charts.webp', caption: '通过工位节拍和操作员负荷对比，查看变化集中在哪些工作站或人员。'},
+      ],
+    },
+    {
+      id: 'st-optimization-history',
+      title: '优化历史、删除记录和回退',
+      steps: [
+        '在线平衡页点击「优化历史」。查看运行时间、源方案版本、搜索目标和运行状态。点「查看记录」，可核对当次基准、参数及候选草稿。',
+        '删除已结束的运行时，点击记录行「删除」，核对运行及源版本后点击「确认删除」。该次候选和草稿会一并清理，已应用的项目版本仍可查看。运行中须先取消或等待结束。',
+        '要恢复以前的项目工艺配置，在「项目保存版本」找到目标版本，点「回退到 V…」，核对快照后点「确认回退」。回退从快照创建新的当前版本，可再次进入工艺配置和分析核对。',
+      ],
+      images: [{file: 'st-optimization-history.webp', caption: '优化历史可打开或删除运行记录，并从早期保存版本回退。'}],
+    },
+    {
+      id: 'st-settings',
+      title: '系统设置与账号',
+      steps: [
+        '在标准工时左侧导航点「系统设置」。默认本地模式可查看工作区及访问方式。',
+        '启用账号模式的安装会显示当前账号与角色。只读账号可查看数据和下载已有报告，编辑、导入、运行优化等操作由有权限的账号执行。',
+        '在账号模式下，点击「退出登录」结束当前会话。界面语言可通过平台页头 EN／ZH 切换。',
+      ],
+      images: [{file: 'st-settings.webp', caption: '系统设置页面显示当前工作区和访问方式。'}],
+    },
+  ],
+  en: [
+    {
+      id: 'st-dashboard',
+      title: 'Dashboard and active project',
+      steps: [
+        'From the platform home, open Standard Time & Line Balancing, then Dashboard in the sidebar. Use the project dropdown in the header to switch projects. Check the name, code, and saved revision.',
+        'Review line cycle time (CT, seconds per unit), units per hour (UPH), labor balance, workstation balance, and station cycle times. Open Cycle Time Analysis for details or select Open Process Configuration to edit assignments.',
+        'Under recently modified projects, open a project by name or select All Projects. The operation and project counters link to the corresponding lists.',
+      ],
+      images: [{file: 'st-dashboard.webp', caption: 'The project selector and dashboard show the selected revision and station cycle times.'}],
+    },
+    {
+      id: 'st-library',
+      title: 'Find, maintain, and delete standard times',
+      steps: [
+        'Open Standard Time Library under Master Data. All projects share this library. Saved project configurations use the time snapshots captured when the operations were assigned.',
+        'Open Standard Time Library. Filter by category, status, or operation code or name. Sort within categories by clicking the code, name, time, or last-modified column. Change the page size or page at the bottom.',
+        'Select Add operation. Choose its category and enter a unique code, original name, and final standard time in seconds to three decimal places. Add a Chinese name and notes if needed. Set the status and save.',
+        'Use Edit for an existing operation and enter a reason for the change. To duplicate it, select the copy icon and enter a new code before saving. Disable or enable operations using the row actions. Saved projects retain their time snapshots.',
+        'Select the operation code or the details and change history icon. Check project references and the before and after values, author, date, and reason for each change. Select a project reference to open its configuration.',
+        'To permanently remove an entry, select Delete in its row, verify the operation code and name, then confirm. This removes its change history as well. Use the deactivate action for entries referenced by projects, saved plans, or process rules.',
+      ],
+      images: [
+        {file: 'st-library.webp', caption: 'Search the shared library and use row actions to edit, copy, deactivate, or delete entries.'},
+        {file: 'st-operation-editor.webp', caption: 'Enter the final standard time in seconds in the operation form.'},
+        {file: 'st-library-delete.webp', caption: 'Check the operation code, name, and reference restrictions before confirming deletion.'},
+      ],
+    },
+    {
+      id: 'st-categories',
+      title: 'Create, find, edit, and delete operation categories',
+      steps: [
+        'Open Operation Categories. Search by category code or display name and filter by Enabled or Disabled. Categories are shared across projects.',
+        'Select New category. Enter a unique category code, display name, sort order, and status, then select Save category. The sort order is used in the library and operation picker.',
+        'Select Edit in the category row to change the display name, sort order, or status. The category code is fixed after creation.',
+        'Select Delete in the category row, check the category, and confirm. If the category contains operations, move them to another category in the library first. Set the category to Disabled when saved plans or process rules still reference it.',
+      ],
+      images: [
+        {file: 'st-categories.webp', caption: 'Search by code or name, filter by status, and edit or delete a category from its row.'},
+        {file: 'st-category-delete.webp', caption: 'Only categories with no operations or saved plan or process rule references can be deleted.'},
+      ],
+    },
+    {
+      id: 'st-transfer',
+      title: 'Bulk import and export of standard times',
+      steps: [
+        'Open Import and Export for the blank template and full-library Excel or CSV downloads. The Standard Time Library header also links to the template and import dialog.',
+        'Fill in the category, operation code, original name, final time, and optional notes. Select an .xlsx, UTF-8 .csv, or seed .json file up to 12 MB. Original source workbooks are read from the Standard Time Database sheet.',
+        'Select Parse and Preview. Review additions, updates, skips, errors, and old and new times. Existing codes are skipped by default. To update them, enable the existing-code update option and preview again. Correct errors and re-upload the source file.',
+        'Select Confirm Import and confirm the prompt. Return to the library, search by code, and check the imported rows and revisions. The import writes valid new and updated rows from the preview.',
+        'To export a filtered list, set the filters and use the Excel or CSV links in the library header. To export a subset, select individual rows, the header checkbox for this page, or all filtered rows. Then export the selected rows as Excel or CSV.',
+      ],
+      images: [{file: 'st-transfer.webp', caption: 'Import and Export includes the template, full-library downloads, and file preview controls.'}],
+    },
+    {
+      id: 'st-projects',
+      title: 'Create, edit, copy, archive, and delete projects',
+      steps: [
+        'Open Project Management. Search by project code or name, or switch between active and archived projects. Click the project name or configuration action to open its process configuration.',
+        'Select New Project and choose a blank project. Enter a unique code, name, and positive target CT. Enter the product model or notes if applicable, then create the project.',
+        'To reuse saved stations, resources, assignments, and time snapshots, choose to copy an existing project and select a source. You can also use the copy action in the source project row. Review inherited fields, enter a new code, and submit.',
+        'Use the Edit Project action to update code, name, target CT, model, or notes. Save the changes as a new revision. The project history lists the new revision.',
+        'Select Archive to move a project into Archived for reference. To resume editing, find it under Archived and restore it. To permanently remove a project, select Delete, check the project and the scope of deletion, and confirm. Finish or cancel any running optimization first.',
+        'Select Export Excel in the project row to download the currently saved revision’s report.',
+      ],
+      images: [
+        {file: 'st-projects.webp', caption: 'Project Management provides status filters, search, and per-project actions.'},
+        {file: 'st-new-project.webp', caption: 'Create a blank project or reuse an existing project.'},
+      ],
+    },
+    {
+      id: 'st-versions',
+      title: 'Project history, standard-time updates, and revision export',
+      steps: [
+        'Open project history from Project Management or Process Configuration. Review saved revisions, timestamps, authors, and CT. Open a snapshot to review metrics, assignments, and the standard times used in that revision.',
+        'To check for revised standard times, save pending configuration edits first. Select Check for Standard Time Updates. Review the old and new times, differences, and revisions. Disabled operations retain their original snapshot.',
+        'To adopt available updates, enter a new project code and name, then apply them to create a new plan. Open that project and check its times. The source project retains its records. A standard copy reuses the source time snapshots.',
+        'For a process configuration report, use Export Excel. Save pending edits first for a new report, or download the already saved configuration. Cycle Time Analysis and optimization results have their own report actions.',
+      ],
+      images: [{file: 'st-project-version.webp', caption: 'Open a saved revision to review its metrics, assignments, and standard time snapshots.'}],
+    },
+    {
+      id: 'st-configuration',
+      title: 'Configure stations, resources, and operation assignments',
+      steps: [
+        'Select a project and open Process Configuration. Under the assignment details, open Station Management and add a station with your own ID or the suggested ST code. In Resource Management, choose operator or machine and add a resource with your code or the suggested OP or M code. Use machine for robots, automated equipment, and testers.',
+        'Use the station or resource manager to rename, reorder, and remove entries. Reassign operations that still reference an entry before removing it. Select Done to return to the table.',
+        'For individual entry, add a blank row. Select the category, operation, station, and resource. The operation fills in its details, time, and revision. The same operation may be used more than once.',
+        'Switch between process order and station grouping, and search by operation code or name. The grouped view shows operations, resources, and estimated CT. Drag a row handle to another station header or another row to adjust its placement.',
+        'Use row actions to copy, move, or remove an assignment. Select multiple rows to assign a target station or resource, bulk copy, move, or delete them. In the editor, use Ctrl+C to copy, Ctrl+V to open paste, Delete to confirm removal, and Ctrl+Z to undo.',
+        'Complete pending assignments. Review the live calculation and validation, including sequence, target CT, and resource allocation. Save the project and check the revision shown on the page.',
+      ],
+      images: [{file: 'st-configuration.webp', caption: 'The assignment editor provides station and resource management, adding and pasting operations, and row actions.'}],
+    },
+    {
+      id: 'st-configuration-plans',
+      title: 'Save a process configuration and import it into another project',
+      steps: [
+        'In the source project, select Save project in Process Configuration, then Save as plan. Check the revision and operation count, enter a recognizable name, and save.',
+        'Open Process Configuration for the target project. Save any pending edits, then select Import plan. Choose a saved configuration by name, source project, and revision. Verify its operation, station, and resource counts and the target project.',
+        'Select Confirm import. The imported operations, stations, and resources become a new revision of the target project. The project keeps its name, code, and target CT. Its earlier configuration is available in the saved revisions.',
+      ],
+      images: [{file: 'st-config-plan.webp', caption: 'Verify the source revision, configuration counts, and target project before importing.'}],
+    },
+    {
+      id: 'st-assignment-import',
+      title: 'Add operations in bulk or paste from Excel',
+      steps: [
+        'In Process Configuration, select Add Operations. Choose the target station and resource, then search or filter the library. Select the operations and enter quantities. Selections persist across categories. Preview the list, check assignments and quantities, and confirm.',
+        'You can leave the station or resource unassigned while adding operations. Assign all pending rows individually or in bulk before saving the project.',
+        'Copy operation code, station, and resource columns from Excel. Category and order are optional. Open Paste Import and paste into the Excel content box. Define the stations and resources in the project first.',
+        'Check whether the first row contains headers and verify column mapping. Review row validation, including the operation, sequence, station, and resource. Correct matching errors, missing resources, or duplicate mappings, then confirm adding the rows.',
+        'Review the new rows in Process Configuration, adjust order and assignments if needed, and save the project. Adding operations or pasting first updates the current draft.',
+      ],
+      images: [
+        {file: 'st-assignment-picker.webp', caption: 'Preview the selected operations, assignments, and quantities before adding.'},
+        {file: 'st-paste.webp', caption: 'Check the header, mappings, and row validation after pasting from Excel.'},
+      ],
+    },
+    {
+      id: 'st-route',
+      title: 'Process flow, branches, free operations, and route publication',
+      steps: [
+        'Save Process Configuration first, then open Process Route Configuration. Select a node to inspect the operation and time. Open a branch to see its options and the operation selected in configuration. Use Load Standard Plan, when available, to restore the standard diagram.',
+        'Drag a group or operation label to Before, After, or Peer on another node. Peers share predecessors and successors and may be sequenced in either order. In Link Mode, drag an origin onto a destination to link them or click the arrow to remove a link.',
+        'Use Add Operation to find an operation in the library, then drag it into the process chain as needed. Open product route settings or a branch detail to maintain its name and members. Select the actual branch work in Process Configuration.',
+        'Use manual add in the free operation pool to search for an additional operation, or drag an eligible operation into the pool. Drag it into a before or after drop zone or blank space at the end of a row. For multiple items, select them in insertion order and drag one of the selected items into a before or after zone. Use the rules dialog to review the pool.',
+        'To remove a free operation, select the trash icon beside its name and confirm. The edit affects this route, and the operation remains available in the standard time library. Use Undo or Removed Operations to bring it back.',
+        'Use the remove action beside a node to tidy the route. Restore an item as an independent operation from Removed Operations, or undo the most recent edit. An eligible branch operation can be returned to its group from its details.',
+        'Save the route draft and check the preview for the included operations, cycle time, and validation. Complete pending assignments as indicated before recalculating. To resume an earlier draft, open draft history, view the draft, and load it into the editor.',
+        'When the preview passes, apply the route and confirm publication. Check the new project revision. Line balancing uses the published precedence and the saved operations in Process Configuration.',
+      ],
+      images: [
+        {file: 'st-route.webp', caption: 'The process diagram shows the free operation pool, branches, and precedence links.'},
+        {file: 'st-route-pool-delete.webp', caption: 'Remove an optional operation from the free operation pool for this route.'},
+        {file: 'st-route-preview.webp', caption: 'Check the draft calculation and the operations it includes before applying the route.'},
+      ],
+    },
+    {
+      id: 'st-analysis',
+      title: 'Cycle time analysis, workload details, and reports',
+      steps: [
+        'Open Cycle Time Analysis. Verify the current project in the header. Review line CT, UPH, labor balance, workstation balance, station count, and staff count.',
+        'Workstation balance divides the total time that workstations are occupied by the station count multiplied by actual line CT. Overlapping work at the same station counts once. Labor balance uses total manual work time, participating staff count, and actual line CT.',
+        'Compare the station bars with the target CT and check the marked bottleneck. The operator workload chart uses actual line CT as its reference. Scroll down for station and operator details, the gap to target, shared-resource constraints, and machine workloads.',
+        'To change the calculation, edit and save Process Configuration, then reopen the analysis for the new revision. Select Export Excel in the header to download the report for the saved revision.',
+      ],
+      images: [{file: 'st-analysis.webp', caption: 'Six metrics, including workstation balance and station count, above the station and operator charts.'}],
+    },
+    {
+      id: 'st-optimization',
+      title: 'Automatic line balancing',
+      steps: [
+        'Save Process Configuration. If you changed precedence, validate and apply the draft in Process Route Configuration. Open Line Balancing, verify the current project, and check the baseline station count, headcount, CT, and bottleneck before solving.',
+        'Equipment operates at its saved installation point. Each machine runs one task at a time.',
+        'Select one of the four goals under Automatic Optimization. Minimize stations merges adjacent stations while preserving process segments and headcount. Minimize operators keeps the work points and tries sharing staff across stations. Combined optimization offers operators first, stations first, or trade-off plans. Bottleneck optimization reduces CT near the bottleneck with station count and headcount fixed.',
+        'Under the station or staff count setting, choose an automatic solve or specify a target count manually. Combined optimization lets you set the two counts independently.',
+        'Set a run-specific target CT if needed. Leaving it blank uses the project target. Start optimization and wait for the continuous production checks. Use Cancel Solve to end a running attempt. If no candidate is available, read the solver message and any station count diagnostics, then review precedence, resources, and targets before rerunning.',
+      ],
+      images: [{file: 'st-optimization.webp', caption: 'Choose the optimization goal, strategy, and run target, then start the solver.'}],
+    },
+    {
+      id: 'st-manual-balance',
+      title: 'Try manual line balancing by dragging assignments',
+      steps: [
+        'Switch to manual drag-and-drop adjustment. On the station load board, check each work point, operation, resource, and load. Check which cards can move and which assignments are locked.',
+        'Drag an eligible operation before another card or to the end of another station. Check the preview during the drag. You can also click the card, select the target station and resource, and move it to the beginning or end.',
+        'To try an extra station, select Add workstation and drag eligible operations into it. To remove a station, move its operations out first and use the empty station’s delete action.',
+        'Review station and line CT, operator and equipment loads, and validation. Use Undo, Redo, or a step in the adjustment history. Discard Adjustments returns the board to the original allocations.',
+        'To test adjacent station merges, use the merge setting to return to automatic optimization. To retain the manual adjustment, save the manual draft and review its results before applying.',
+      ],
+      images: [{file: 'st-manual-board.webp', caption: 'The station load board shows operation cards and resources for manual trials.'}],
+    },
+    {
+      id: 'st-candidates',
+      title: 'Compare, export, save, and apply candidates',
+      steps: [
+        'After optimization, compare line CT, UPH, labor balance, workstation balance, station count, and staff before and after. When several candidates are available, use the comparison dropdown to choose one.',
+        'Review station CT, operator workload, continuous production validation, and assignment details. Use the changes-only filter to inspect reassignments. If the solve reached its time limit, review its status to distinguish feasible candidates from a proven optimum.',
+        'With the candidate selected, select Export Excel in the header. The workbook has separate sheets for the baseline and optimized result. To retain the result, select Save as New Version, name the draft, and save. Open the run under Optimization History to save a copy of an existing draft.',
+        'Check that the candidate meets the project target, passes continuous production validation, and matches the current source revision. Select Apply This Plan and confirm. Verify the new project revision. If the CT exceeds the project target or a source revision changed, adjust and rerun as prompted.',
+      ],
+      images: [
+        {file: 'st-comparison.webp', caption: 'Six before and after metrics for the selected candidate, with the settings for this run below.'},
+        {file: 'st-candidate-actions.webp', caption: 'Save a draft or apply a validated plan here. Export Excel from the page header.'},
+        {file: 'st-comparison-charts.webp', caption: 'Compare station cycle times and operator workloads to see where the changes occurred.'},
+      ],
+    },
+    {
+      id: 'st-optimization-history',
+      title: 'Optimization history, run deletion, and rollback',
+      steps: [
+        'Open Optimization History from Line Balancing. Check when the run took place, its source revision, optimization goal, and status. Open the run to inspect the baseline, inputs, and candidate drafts.',
+        'To delete a finished run, use its Delete action. Verify the run and source revision before confirming. The run’s candidates and drafts are removed. Applied project revisions remain available. Finish or cancel a running solve before deleting it.',
+        'To restore an earlier configuration, find the target under saved project revisions. Select the rollback action for that revision and confirm the snapshot. This creates a new current revision. Reopen configuration or analysis to verify it.',
+      ],
+      images: [{file: 'st-optimization-history.webp', caption: 'Open or delete a run and roll back from a saved project revision.'}],
+    },
+    {
+      id: 'st-settings',
+      title: 'System settings and account access',
+      steps: [
+        'Open System Settings in the standard time sidebar. In the default local configuration, the page shows the workspace and its access mode.',
+        'When sign-in is enabled, Settings shows the active account and role. Read-only accounts can review saved data and download reports. Editing, importing, and starting optimization require write access.',
+        'In sign-in mode, use Sign Out to end the session. Use EN or ZH in the platform header to change the interface language.',
+      ],
+      images: [{file: 'st-settings.webp', caption: 'System Settings shows the active workspace and its access mode.'}],
+    },
+  ],
+};
