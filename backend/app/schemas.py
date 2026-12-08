@@ -109,3 +109,22 @@ class Credentials(Input):
     username: Code
     password: str = Field(min_length=1, max_length=256)
 
+UserRole = Literal["ADMIN", "READER"]
+ModuleKey = Literal["standard-time", "packaging", "training", "quotation"]
+
+class UserCreateInput(Input):
+    username: Code
+    password: str = Field(min_length=6, max_length=256)
+    role: UserRole = "READER"
+    modules: list[ModuleKey] | None = None
+
+class UserUpdateInput(Input):
+    role: UserRole | None = None
+    active: bool | None = None
+    password: str | None = Field(default=None, min_length=6, max_length=256)
+    modules: list[ModuleKey] | None = None
+
+class PasswordChangeInput(Input):
+    current_password: str = Field(min_length=1, max_length=256)
+    new_password: str = Field(min_length=6, max_length=256)
+

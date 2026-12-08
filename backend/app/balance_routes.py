@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, Request
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from .auth import admin, current_user, get_db
+from .auth import get_db, require_module, require_project_access
 from .balance import INPUT_ERRORS, BalanceProblem, issue, solve
 from .balance_layout import evaluate_board, expand_stations, layout_info, optimize_bottleneck, problem_for, solve_layout, station_counts, valid_relocations
 from .balance_schema import (COMBINED_PERIODIC_MODES, BoardInput, ConfirmInput, DraftInput, LayoutInput, LayoutSearch, PeriodicStart,
@@ -28,7 +28,8 @@ from .periodic_board import (board_machine_points, board_operations, board_stati
 from .projects import details, exact_json, record_version, saved_configuration, stored_version, with_legacy_types, write_graph
 from .station_numbering import numbered_candidate, numbered_configuration, numbered_result
 
-router = APIRouter(prefix="/projects/{key}/balance", dependencies=[Depends(current_user)])
+ST_USER = require_module("standard-time")
+router = APIRouter(prefix="/projects/{key}/balance", dependencies=[Depends(require_project_access)])
 logger = logging.getLogger(__name__)
 workers = ThreadPoolExecutor(max_workers=2, thread_name_prefix="line-balance")
 slots = BoundedSemaphore(2)
@@ -74,7 +75,7 @@ def get_balance(key: int, db: Session = Depends(get_db)):
 
 
 @router.put("/policy")
-def save_policy(key: int, body: PolicyInput, db: Session = Depends(get_db), user=Depends(admin)):
+def save_policy(key: int, body: PolicyInput, db: Session = Depends(get_db), user=Depends(ST_USER)):
     project = writeable(db, key, body.revision)
     snapshot = saved_configuration(db, project)
     _, defaults = source_constraints(snapshot)
@@ -116,7 +117,7 @@ def get_templates(key: int, db: Session = Depends(get_db)):
 
 
 @router.put("/templates/{category_id}")
-def put_template(key: int, category_id: int, body: TemplateInput, db: Session = Depends(get_db), user=Depends(admin)):
+def put_template(key: int, category_id: int, body: TemplateInput, db: Session = Depends(get_db), user=Depends(ST_USER)):
     project = get_or_404(db, Project, key, "项目")
     if project.archived:
         fail("项目已归档", 409)
@@ -303,7 +304,7 @@ def enqueue_run(db, project, snapshot, settings, source_hash, user):
 
 
 @router.post("/runs", status_code=202)
-def start_run(key: int, body: StartInput, db: Session = Depends(get_db), user=Depends(admin)):
+def start_run(key: int, body: StartInput, db: Session = Depends(get_db), user=Depends(ST_USER)):
     project = writeable(db, key, body.revision)
     source = saved_configuration(db, project)
     snapshot = optimization_snapshot(db, source)
@@ -311,7 +312,7 @@ def start_run(key: int, body: StartInput, db: Session = Depends(get_db), user=De
 
 
 @router.post("/one-click", status_code=202)
-def one_click(key: int, body: RevisionInput, db: Session = Depends(get_db), user=Depends(admin)):
+def one_click(key: int, body: RevisionInput, db: Session = Depends(get_db), user=Depends(ST_USER)):
     project = writeable(db, key, body.revision)
     source = saved_configuration(db, project)
     snapshot = optimization_snapshot(db, source, one_click=True)
@@ -337,7 +338,7 @@ def get_periodic(key: int, db: Session = Depends(get_db)):
 
 
 @router.post("/periodic/runs", status_code=202)
-def start_periodic(key: int, body: PeriodicStart, db: Session = Depends(get_db), user=Depends(admin)):
+def start_periodic(key: int, body: PeriodicStart, db: Session = Depends(get_db), user=Depends(ST_USER)):
     from .periodic_solver import current_staff_count
 
     project = writeable(db, key, body.revision)
@@ -427,7 +428,7 @@ def get_workbench(key: int, periodic: bool = False, db: Session = Depends(get_db
 
 
 @router.put("/layout")
-def save_layout(key: int, body: LayoutInput, db: Session = Depends(get_db), user=Depends(admin)):
+def save_layout(key: int, body: LayoutInput, db: Session = Depends(get_db), user=Depends(ST_USER)):
     project = writeable(db, key, body.revision)
     source = saved_configuration(db, project)
     plan = from_snapshot(source)
@@ -472,7 +473,7 @@ def save_layout(key: int, body: LayoutInput, db: Session = Depends(get_db), user
 
 
 @router.post("/bottleneck", status_code=202)
-def start_bottleneck(key: int, body: RevisionInput, db: Session = Depends(get_db), user=Depends(admin)):
+def start_bottleneck(key: int, body: RevisionInput, db: Session = Depends(get_db), user=Depends(ST_USER)):
     project = writeable(db, key, body.revision)
     source = saved_configuration(db, project)
     settings = SolveSettings(strategy="MAX_BALANCE", allow_reassign=True, allow_groups=True)
@@ -481,7 +482,7 @@ def start_bottleneck(key: int, body: RevisionInput, db: Session = Depends(get_db
 
 
 @router.post("/station-search", status_code=202)
-def start_station_search(key: int, body: LayoutSearch, db: Session = Depends(get_db), user=Depends(admin)):
+def start_station_search(key: int, body: LayoutSearch, db: Session = Depends(get_db), user=Depends(ST_USER)):
     project = writeable(db, key, body.revision)
     source = saved_configuration(db, project)
     if (body.mode == "EXACT" and body.count is None
@@ -499,7 +500,7 @@ def start_station_search(key: int, body: LayoutSearch, db: Session = Depends(get
 
 @router.post("/board/preview")
 @router.post("/board/draft", status_code=201)
-def board(key: int, body: BoardInput, request: Request, db: Session = Depends(get_db), user=Depends(admin)):
+def board(key: int, body: BoardInput, request: Request, db: Session = Depends(get_db), user=Depends(ST_USER)):
     project = writeable(db, key, body.revision)
     source = saved_configuration(db, project)
     snapshot = optimization_snapshot(db, source, one_click=not body.periodic)
@@ -569,7 +570,7 @@ def run_detail(key: int, run_id: str, db: Session = Depends(get_db)):
 
 
 @router.post("/runs/{run_id}/cancel")
-def cancel_run(key: int, run_id: str, db: Session = Depends(get_db), user=Depends(admin)):
+def cancel_run(key: int, run_id: str, db: Session = Depends(get_db), user=Depends(ST_USER)):
     get_run(db, key, run_id)
     db.execute(update(OptimizationRun).where(OptimizationRun.id == run_id, OptimizationRun.status == "RUNNING")
                .values(status="CANCELLED", completed_at=timestamp()))
@@ -579,7 +580,7 @@ def cancel_run(key: int, run_id: str, db: Session = Depends(get_db), user=Depend
 
 
 @router.delete("/runs/{run_id}")
-def delete_run(key: int, run_id: str, body: RunDeleteInput, db: Session = Depends(get_db), user=Depends(admin)):
+def delete_run(key: int, run_id: str, body: RunDeleteInput, db: Session = Depends(get_db), user=Depends(ST_USER)):
     run = get_run(db, key, run_id)
     if run.status == "RUNNING":
         fail("正在求解的记录不能删除，请先取消或等待求解完成", 409)
@@ -615,7 +616,7 @@ def outdated_periodic_run(run):
 
 @router.post("/runs/{run_id}/candidates/{candidate_id}/drafts", status_code=201)
 def save_draft(key: int, run_id: str, candidate_id: int, body: DraftInput,
-               db: Session = Depends(get_db), user=Depends(admin)):
+               db: Session = Depends(get_db), user=Depends(ST_USER)):
     project = get_or_404(db, Project, key, "项目")
     if project.archived:
         fail("项目已归档", 409)
@@ -628,7 +629,7 @@ def save_draft(key: int, run_id: str, candidate_id: int, body: DraftInput,
 
 
 @router.post("/drafts/{draft_id}/apply")
-def apply_draft(key: int, draft_id: int, body: ConfirmInput, db: Session = Depends(get_db), user=Depends(admin)):
+def apply_draft(key: int, draft_id: int, body: ConfirmInput, db: Session = Depends(get_db), user=Depends(ST_USER)):
     project = writeable(db, key, body.revision)
     draft = get_or_404(db, OptimizationDraft, draft_id, "草稿")
     run = get_run(db, key, draft.run_id)
@@ -766,7 +767,7 @@ def publish_periodic(db, project, draft, run, candidate, source, effective, user
 
 
 @router.post("/restore")
-def restore_version(key: int, body: RestoreInput, db: Session = Depends(get_db), user=Depends(admin)):
+def restore_version(key: int, body: RestoreInput, db: Session = Depends(get_db), user=Depends(ST_USER)):
     project = writeable(db, key, body.revision)
     record = db.scalar(select(ProjectVersion).filter_by(project_id=key, revision=body.source_revision))
     if record is None:

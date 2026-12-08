@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
-import { Boxes, Factory, FileText, GraduationCap, House, Timer } from 'lucide-react';
+import { Boxes, Factory, FileText, GraduationCap, House, KeyRound, Lock, LogOut, Shield, Timer } from 'lucide-react';
 import App from './App';
+import { api, request } from './api';
 import { ModulePage } from './ModulePage';
 import { PlatformHome } from './PlatformHome';
 import { LanguageSwitcher, useLanguage } from './i18n/Language';
 import { PlatformGuide } from './guide/PlatformGuide';
+import { ChangePasswordCard, PlatformLogin } from './UserManagement';
+import type { ModuleKey, User } from './types';
+import { errorText, Loading, Modal, Notice } from './ui';
 
 declare const __PACKAGING_ENTRY__: string | null;
 
@@ -40,7 +44,22 @@ function moduleUrl(module: Module) {
 
 export default function Platform() {
   const {language} = useLanguage();
+  const [authUser, setAuthUser] = useState<User | null | undefined>(undefined);
+  const [authError, setAuthError] = useState('');
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
   const packagingFrame = useRef<HTMLIFrameElement>(null);
+
+  useEffect(() => {
+    api<User>('/auth/me').then(setAuthUser).catch(error => {
+      const message = errorText(error);
+      if (message !== '请先登录') setAuthError(message);
+      setAuthUser(null);
+    });
+    const expire = () => setAuthUser(null);
+    window.addEventListener('session-expired', expire);
+    return () => window.removeEventListener('session-expired', expire);
+  }, []);
+
   const syncPackagingLanguage = useCallback(() => {
     packagingFrame.current?.contentWindow?.postMessage({type:'iemp:language', language}, window.location.origin);
   }, [language]);
@@ -82,11 +101,47 @@ export default function Platform() {
     window.scrollTo({ top: 0 });
   }
 
-  const moduleLinks = modules.map(module => ({
+  function openAccountManager() {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('module');
+    url.searchParams.delete('topic');
+    url.hash = '#settings';
+    window.history.pushState(null, '', url.pathname + url.search + url.hash);
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    syncModule();
+    window.scrollTo({ top: 0 });
+  }
+
+  function resetToHome() {
+    window.history.replaceState(null, '', '/');
+    setNavigation({ active: 'home', visited: new Set(['home']) });
+  }
+
+  async function signOut() {
+    await api('/auth/logout', request('POST')).catch(() => null);
+    setPasswordModalOpen(false);
+    resetToHome();
+    setAuthUser(null);
+  }
+
+  if (authUser === undefined) return <div className="splash"><Loading/></div>;
+  if (authError) return <div className="splash"><Notice tone="error">{authError}
+    <button className="text-button" onClick={() => window.location.reload()}>重试</button></Notice></div>;
+  if (!authUser) return <PlatformLogin onLogin={user => { setAuthError(''); setAuthUser(user); }}/>;
+
+  const allowedSet = new Set<ModuleKey>(
+    authUser.role === 'ADMIN' || !authUser.modules
+      ? modules.map(item => item.id)
+      : authUser.modules,
+  );
+  const canAccess = (id: Module) => id === 'home' || id === 'guide' || allowedSet.has(id);
+  const visibleModules = modules.filter(item => allowedSet.has(item.id));
+  const moduleLinks = visibleModules.map(module => ({
     ...module,
     href: moduleUrl(module.id),
     onClick: (event: MouseEvent<HTMLAnchorElement>) => openModule(event, module.id),
   }));
+  const deniedActive = !canAccess(navigation.active);
 
   return <div className="engineering-platform">
     <header className="platform-header" data-home={navigation.active === 'home' || undefined}>
@@ -114,14 +169,38 @@ export default function Platform() {
             )}
           </nav>
         </>}
+        {authUser.login_required !== false && <div className="platform-user-bar">
+          <span className="platform-user-badge" title={authUser.role === 'ADMIN' ? '管理员' : '普通用户'}>
+            <Shield size={14} aria-hidden="true"/>
+            <strong translate="no">{authUser.username}</strong>
+          </span>
+          {authUser.role === 'ADMIN'
+            ? <button type="button" className="platform-user-action" onClick={openAccountManager}>账号管理</button>
+            : <button type="button" className="platform-user-action" onClick={() => setPasswordModalOpen(true)} title="修改本人密码">
+                <KeyRound size={13} aria-hidden="true"/> 改密
+              </button>}
+          <button type="button" className="platform-user-action" onClick={() => void signOut()} aria-label="退出登录" title="退出登录">
+            <LogOut size={14} aria-hidden="true"/>
+          </button>
+        </div>}
         <LanguageSwitcher/>
       </div>
     </header>
+    {deniedActive && <main className="platform-module-page">
+      <section className="platform-module-empty">
+        <span className="platform-module-status"><Lock size={13} aria-hidden="true"/> 未授权</span>
+        <h2>当前账号无权访问该模块</h2>
+        <p>请联系管理员在「账号管理」中为您开启对应功能模块权限。</p>
+        <p><a className="button primary" href={moduleUrl('home')} onClick={event => openModule(event, 'home')}>返回平台首页</a></p>
+      </section>
+    </main>}
     {navigation.active === 'home' && <PlatformHome modules={moduleLinks}
       guideHref={moduleUrl('guide')} onOpenGuide={event => openModule(event, 'guide')}/>}
     {navigation.active === 'guide' && <PlatformGuide modules={moduleLinks}/>}
-    {navigation.visited.has('standard-time') && <div hidden={navigation.active !== 'standard-time'}><App/></div>}
-    {navigation.visited.has('packaging') && <div hidden={navigation.active !== 'packaging'}>
+    {canAccess('standard-time') && navigation.visited.has('standard-time') && <div hidden={navigation.active !== 'standard-time'}>
+      <App externalUser={authUser} onExternalLogout={() => { resetToHome(); setAuthUser(null); }}/>
+    </div>}
+    {canAccess('packaging') && navigation.visited.has('packaging') && <div hidden={navigation.active !== 'packaging'}>
       {__PACKAGING_ENTRY__
         ? <iframe ref={packagingFrame} className="packaging-frame" title="包装方案设计" src={__PACKAGING_ENTRY__} onLoad={syncPackagingLanguage}/>
         : <main className="packaging-unavailable">
@@ -129,7 +208,10 @@ export default function Platform() {
             <p>请在项目根目录运行 <code>npm --prefix frontend run build:platform</code> 构建平台。</p>
           </main>}
     </div>}
-    {navigation.active === 'training' && <ModulePage title="工业化培训" icon={<GraduationCap size={27}/>}/>}
-    {navigation.active === 'quotation' && <ModulePage title="报价" icon={<FileText size={27}/>}/>}
+    {canAccess('training') && navigation.active === 'training' && <ModulePage title="工业化培训" icon={<GraduationCap size={27}/>}/>}
+    {canAccess('quotation') && navigation.active === 'quotation' && <ModulePage title="报价" icon={<FileText size={27}/>}/>}
+    {passwordModalOpen && <Modal title="修改本人密码" onClose={() => setPasswordModalOpen(false)}>
+      <ChangePasswordCard/>
+    </Modal>}
   </div>;
 }

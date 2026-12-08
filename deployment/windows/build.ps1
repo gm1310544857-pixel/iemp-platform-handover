@@ -2,6 +2,7 @@
     [string]$PackagingProject,
     [string]$BuildDirectory,
     [string]$OutputFile,
+    [string]$SeedDatabase,
     [switch]$SkipFrontendBuild
 )
 
@@ -9,10 +10,17 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 if (-not $PackagingProject) {
-    $PackagingProject = Join-Path $root 'packaging-frontend'
+    $PackagingProject = Join-Path (Split-Path -Parent $root) '包装方案设计\fuel-tank-shell-web'
     if (-not (Test-Path -LiteralPath (Join-Path $PackagingProject 'package.json'))) {
-        $PackagingProject = Join-Path (Split-Path -Parent $root) '包装方案设计\fuel-tank-shell-web'
+        $PackagingProject = Join-Path $root 'packaging-frontend'
     }
+}
+if (-not $SeedDatabase) {
+    $SeedDatabase = Join-Path $root 'data\standard_time.db'
+}
+$SeedDatabase = [IO.Path]::GetFullPath($SeedDatabase)
+if (-not (Test-Path -LiteralPath $SeedDatabase)) {
+    throw "Seed database not found: $SeedDatabase"
 }
 if (-not $BuildDirectory) { $BuildDirectory = Join-Path $root '.artifacts\windows-server' }
 $BuildDirectory = [IO.Path]::GetFullPath($BuildDirectory)
@@ -87,6 +95,7 @@ Copy-PayloadDirectory (Join-Path $root 'frontend\dist') (Join-Path $stage 'front
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'launch.py'), (Join-Path $PSScriptRoot 'manage.cmd'), $license -Destination $stage
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'service.xml') -Destination (Join-Path $stage 'IEMPService.xml')
 Copy-Item -LiteralPath $winSW -Destination (Join-Path $stage 'IEMPService.exe')
+Invoke-Checked $python @((Join-Path $PSScriptRoot 'prepare_seed_db.py'), $SeedDatabase, (Join-Path $stage 'seed_database.db'))
 
 Invoke-Checked $python @((Join-Path $PSScriptRoot 'smoke.py'), $stage)
 Push-Location -LiteralPath $PSScriptRoot

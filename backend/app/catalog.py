@@ -2,13 +2,14 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 
-from .auth import admin, current_user, get_db
+from .auth import get_db, require_module
 from .common import commit, fail, fields, get_or_404
 from .models import (Assignment, AuditLog, BalanceTemplate, Category, ConfigurationPlan, Operation,
                      OptimizationRun, ProcessRouteDraft, Project, ProjectOperationReference, ProjectVersion)
 from .schemas import CategoryDeleteInput, CategoryInput, OperationDeleteInput, OperationInput
 
-router = APIRouter(dependencies=[Depends(current_user)])
+ST_USER = require_module("standard-time")
+router = APIRouter(dependencies=[Depends(ST_USER)])
 OP_FIELDS = "id category_id code name name_zh seconds remark active version created_at updated_at"
 SORT_FIELDS = {field: getattr(Operation, field) for field in ("code", "name", "seconds", "updated_at")}
 CATEGORY_ORDER = (Category.sort_order, Category.code)
@@ -39,14 +40,14 @@ def categories(db: Session = Depends(get_db)):
     return [category_data(category) for category in db.scalars(select(Category).order_by(*CATEGORY_ORDER))]
 
 @router.post("/categories", status_code=201)
-def create_category(body: CategoryInput, db: Session = Depends(get_db), _=Depends(admin)):
+def create_category(body: CategoryInput, db: Session = Depends(get_db), _=Depends(ST_USER)):
     category = Category(**body.model_dump())
     db.add(category)
     commit(db)
     return category_data(category)
 
 @router.put("/categories/{key}")
-def update_category(key: int, body: CategoryInput, db: Session = Depends(get_db), _=Depends(admin)):
+def update_category(key: int, body: CategoryInput, db: Session = Depends(get_db), _=Depends(ST_USER)):
     category = get_or_404(db, Category, key, "工序分类")
     if body.code != category.code:
         fail("已建立的分类编码不可修改")
@@ -66,7 +67,7 @@ def mentions_category(value, key, code):
 
 
 @router.delete("/categories/{key}")
-def delete_category(key: int, body: CategoryDeleteInput, db: Session = Depends(get_db), _=Depends(admin)):
+def delete_category(key: int, body: CategoryDeleteInput, db: Session = Depends(get_db), _=Depends(ST_USER)):
     category = db.scalar(select(Category).where(Category.id == key).with_for_update())
     if category is None:
         fail("工序分类不存在", 404)
@@ -116,7 +117,7 @@ def apply_operation(db, body, modifier, op=None):
     return op
 
 @router.post("/operations", status_code=201)
-def create_operation(body: OperationInput, db: Session = Depends(get_db), user=Depends(admin)):
+def create_operation(body: OperationInput, db: Session = Depends(get_db), user=Depends(ST_USER)):
     category = get_or_404(db, Category, body.category_id, "工序分类")
     if not category.active:
         fail("请为新工序选择启用的类别")
@@ -125,7 +126,7 @@ def create_operation(body: OperationInput, db: Session = Depends(get_db), user=D
     return operation_data(op, category)
 
 @router.put("/operations/{key}")
-def update_operation(key: int, body: OperationInput, db: Session = Depends(get_db), user=Depends(admin)):
+def update_operation(key: int, body: OperationInput, db: Session = Depends(get_db), user=Depends(ST_USER)):
     op = get_or_404(db, Operation, key, "工序")
     if body.version != op.version:
         fail("工时记录已更新，请刷新后再编辑", 409)
@@ -166,7 +167,7 @@ def operation_in_use(db, key):
 
 
 @router.delete("/operations/{key}")
-def delete_operation(key: int, body: OperationDeleteInput, db: Session = Depends(get_db), _=Depends(admin)):
+def delete_operation(key: int, body: OperationDeleteInput, db: Session = Depends(get_db), _=Depends(ST_USER)):
     op = db.scalar(select(Operation).where(Operation.id == key).with_for_update())
     if op is None:
         fail("工序不存在", 404)
@@ -181,9 +182,11 @@ def delete_operation(key: int, body: OperationDeleteInput, db: Session = Depends
 
 
 @router.get("/operations/{key}/references")
-def references(key: int, db: Session = Depends(get_db)):
+def references(key: int, db: Session = Depends(get_db), user=Depends(ST_USER)):
     get_or_404(db, Operation, key, "工序")
-    projects = db.scalars(select(Project).join(ProjectOperationReference)
-                          .where(ProjectOperationReference.operation_id == key).order_by(Project.code))
+    stmt = select(Project).join(ProjectOperationReference).where(ProjectOperationReference.operation_id == key)
+    if user.role != "ADMIN":
+        stmt = stmt.where(Project.owner_username == user.username)
+    projects = db.scalars(stmt.order_by(Project.code))
     return [fields(project, "id code name archived") for project in projects]
 

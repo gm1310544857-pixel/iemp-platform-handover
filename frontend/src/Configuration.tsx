@@ -1,4 +1,4 @@
-import { confirmAction } from './i18n/Language';
+import { confirmAction, useLanguage } from './i18n/Language';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ArrowDown, ArrowDownToLine, ArrowUp, ClipboardPaste, Copy, FileClock, FolderOpen, Plus, RefreshCw, Save, Settings2, Trash2 } from 'lucide-react';
 import { api, request } from './api';
@@ -192,6 +192,7 @@ export function Configuration({ project, categories, writable, onDirty, onSaved,
     catch (error) { setFailure(errorText(error)); }
     finally { setBusy(false); }
   }
+  const { language } = useLanguage();
   const hasErrors = Boolean(result && Object.keys(result.errors).length);
   const hasIncomplete = rows.some(row => assignmentGaps(row).length > 0);
   const displayed = pending || previewError ? null : result;
@@ -199,7 +200,7 @@ export function Configuration({ project, categories, writable, onDirty, onSaved,
   return <div className="stack">
     <PageHeading title="工艺配置" actions={<>
       <button className="button secondary" onClick={onBalance}>线平衡优化</button>
-      <a className="button secondary" href={`/api/projects/${project.id}/cycle-time/export?revision=${revision}`}>
+      <a className="button secondary" href={`/api/projects/${project.id}/cycle-time/export?revision=${revision}${language === 'en' ? '&lang=en' : ''}`}>
         <ArrowDownToLine size={16}/> {dirty ? '导出已保存方案' : '导出 Excel'}
       </a>
       <button className="button secondary" onClick={() => setHistory(true)}><FileClock size={16}/> 保存记录</button>

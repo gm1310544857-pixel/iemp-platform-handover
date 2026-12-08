@@ -8,7 +8,7 @@ from fastapi.encoders import jsonable_encoder
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from .auth import admin, current_user, get_db
+from .auth import get_db, owned_project, require_module
 from .balance_policy import reconcile_policy, remap_policy, serial_stations_for
 from .common import commit, fail, fields, get_or_404
 from .cycle import MODEL_VERSION, calculate, with_current_walking_estimate, with_station_balance
@@ -17,8 +17,9 @@ from .process_route import bind_configured_route_nodes, configuration_route, fre
 from .schemas import ArchiveInput, CloneInput, PreviewInput, ProjectDeleteInput, ProjectMetadataInput, ProjectSave
 from .station_numbering import numbered_configuration, numbered_result
 
-router = APIRouter(prefix="/projects", dependencies=[Depends(current_user)])
-PROJECT_FIELDS = "id code name model target_ct remark archived revision created_at updated_at source_project_id"
+ST_USER = require_module("standard-time")
+router = APIRouter(prefix="/projects", dependencies=[Depends(ST_USER)])
+PROJECT_FIELDS = "id code name model target_ct remark archived revision created_at updated_at source_project_id owner_username"
 SNAPSHOT_FIELDS = "operation_id code name category seconds operation_version legacy_resource_type"
 ASSIGNMENT_FIELDS = f"station resource sequence predecessors phases route_key {SNAPSHOT_FIELDS}"
 KEEP_ROUTE = object()
@@ -332,7 +333,7 @@ def save(db, body, user, project=None):
         project.updated_at = timestamp()
         project.revision += 1
     else:
-        project = Project(**values)
+        project = Project(**values, owner_username=user.username)
         db.add(project)
     db.flush()
     route = configuration_route(previous.get("process_route"), existing) if previous else None
@@ -342,10 +343,13 @@ def save(db, body, user, project=None):
     return exact_json(details(db, project))
 
 @router.get("")
-def list_projects(db: Session = Depends(get_db)):
+def list_projects(db: Session = Depends(get_db), user=Depends(ST_USER)):
     query = select(Project, ProjectVersion).join(
         ProjectVersion, (ProjectVersion.project_id == Project.id) & (ProjectVersion.revision == Project.revision)
-    ).order_by(Project.updated_at.desc(), Project.id.desc())
+    )
+    if user.role != "ADMIN":
+        query = query.where(Project.owner_username == user.username)
+    query = query.order_by(Project.updated_at.desc(), Project.id.desc())
     projects = []
     for project, version in db.execute(query):
         result = current_calculation(db, version)
@@ -353,7 +357,7 @@ def list_projects(db: Session = Depends(get_db)):
     return exact_json(projects)
 
 @router.post("", status_code=201)
-def create_project(body: ProjectSave, db: Session = Depends(get_db), user=Depends(admin)):
+def create_project(body: ProjectSave, db: Session = Depends(get_db), user=Depends(ST_USER)):
     return save(db, body, user)
 
 @router.post("/preview")
@@ -361,18 +365,16 @@ def preview_new(body: PreviewInput, db: Session = Depends(get_db)):
     return exact_json(resolve(db, body, [])[1])
 
 @router.get("/{key}")
-def get_project(key: int, db: Session = Depends(get_db)):
-    return exact_json(details(db, get_or_404(db, Project, key, "项目")))
+def get_project(key: int, db: Session = Depends(get_db), user=Depends(ST_USER)):
+    return exact_json(details(db, owned_project(db, key, user, "项目")))
 
 @router.put("/{key}")
-def update_project(key: int, body: ProjectSave, db: Session = Depends(get_db), user=Depends(admin)):
-    return save(db, body, user, get_or_404(db, Project, key, "项目"))
+def update_project(key: int, body: ProjectSave, db: Session = Depends(get_db), user=Depends(ST_USER)):
+    return save(db, body, user, owned_project(db, key, user, "项目"))
 
 @router.delete("/{key}")
-def delete_project(key: int, body: ProjectDeleteInput, db: Session = Depends(get_db), user=Depends(admin)):
-    project = db.scalar(select(Project).where(Project.id == key).with_for_update())
-    if project is None:
-        fail("项目不存在", 404)
+def delete_project(key: int, body: ProjectDeleteInput, db: Session = Depends(get_db), user=Depends(ST_USER)):
+    project = owned_project(db, key, user, "项目", for_update=True)
     if project.code != body.code or project.revision != body.revision:
         fail("项目已有更新，请刷新后重新确认删除", 409)
     running = db.scalar(select(OptimizationRun.id).where(
@@ -386,10 +388,8 @@ def delete_project(key: int, body: ProjectDeleteInput, db: Session = Depends(get
     return {"deleted": key}
 
 @router.put("/{key}/metadata")
-def update_metadata(key: int, body: ProjectMetadataInput, db: Session = Depends(get_db), user=Depends(admin)):
-    project = db.scalar(select(Project).where(Project.id == key).with_for_update())
-    if project is None:
-        fail("项目不存在", 404)
+def update_metadata(key: int, body: ProjectMetadataInput, db: Session = Depends(get_db), user=Depends(ST_USER)):
+    project = owned_project(db, key, user, "项目", for_update=True)
     if project.archived or project.revision != body.revision:
         fail("项目已归档或已有更新，请刷新后重试", 409)
     values = body.model_dump(exclude={"revision"})
@@ -413,8 +413,8 @@ def update_metadata(key: int, body: ProjectMetadataInput, db: Session = Depends(
     return exact_json(details(db, project))
 
 @router.post("/{key}/preview")
-def preview_project(key: int, body: PreviewInput, db: Session = Depends(get_db)):
-    project = get_or_404(db, Project, key, "项目")
+def preview_project(key: int, body: PreviewInput, db: Session = Depends(get_db), user=Depends(ST_USER)):
+    project = owned_project(db, key, user, "项目")
     if body.revision is not None and body.revision != project.revision:
         fail("项目已有更新，请刷新后重新配置", 409)
     previous = saved_configuration(db, project)
@@ -422,12 +422,12 @@ def preview_project(key: int, body: PreviewInput, db: Session = Depends(get_db))
     return exact_json(resolve(db, body, rows, previous)[1])
 
 @router.get("/{key}/calculate")
-def saved_result(key: int, db: Session = Depends(get_db)):
-    return exact_json(current_calculation(db, stored_version(db, get_or_404(db, Project, key, "项目"))))
+def saved_result(key: int, db: Session = Depends(get_db), user=Depends(ST_USER)):
+    return exact_json(current_calculation(db, stored_version(db, owned_project(db, key, user, "项目"))))
 
 @router.put("/{key}/archive")
-def archive(key: int, body: ArchiveInput, db: Session = Depends(get_db), user=Depends(admin)):
-    project = get_or_404(db, Project, key, "项目")
+def archive(key: int, body: ArchiveInput, db: Session = Depends(get_db), user=Depends(ST_USER)):
+    project = owned_project(db, key, user, "项目")
     if project.revision != body.revision:
         fail("项目已有更新，请刷新后重试", 409)
     if project.archived != body.archived:
@@ -456,14 +456,14 @@ def updates_for(db, project, rows):
     return changes, available, token
 
 @router.get("/{key}/updates")
-def project_updates(key: int, db: Session = Depends(get_db)):
-    project = get_or_404(db, Project, key, "项目")
+def project_updates(key: int, db: Session = Depends(get_db), user=Depends(ST_USER)):
+    project = owned_project(db, key, user, "项目")
     changes, _, token = updates_for(db, project, saved_assignments(db, project))
     return exact_json({"items": changes, "token": token})
 
 @router.post("/{key}/clone", status_code=201)
-def clone_project(key: int, body: CloneInput, db: Session = Depends(get_db), user=Depends(admin)):
-    original = get_or_404(db, Project, key, "项目")
+def clone_project(key: int, body: CloneInput, db: Session = Depends(get_db), user=Depends(ST_USER)):
+    original = owned_project(db, key, user, "项目")
     config = saved_configuration(db, original)
     rows = [{**row, "seconds": Decimal(row["seconds"])} for row in config["assignments"]]
     if body.update_token:
@@ -480,7 +480,7 @@ def clone_project(key: int, body: CloneInput, db: Session = Depends(get_db), use
         balance = reconcile_policy(config, new_config)
     values = fields(original, "model target_ct remark")
     values.update(body.model_dump(include=set(values), exclude_none=True))
-    project = Project(code=body.code, name=body.name, source_project_id=key, **values)
+    project = Project(code=body.code, name=body.name, source_project_id=key, owner_username=user.username, **values)
     db.add(project)
     db.flush()
     kinds = {item["code"]: item["resource_type"] for item in config["resources"]}
@@ -492,13 +492,14 @@ def clone_project(key: int, body: CloneInput, db: Session = Depends(get_db), use
     return exact_json(details(db, project))
 
 @router.get("/{key}/versions")
-def versions(key: int, db: Session = Depends(get_db)):
-    get_or_404(db, Project, key, "项目")
+def versions(key: int, db: Session = Depends(get_db), user=Depends(ST_USER)):
+    owned_project(db, key, user, "项目")
     records = db.scalars(select(ProjectVersion).filter_by(project_id=key).order_by(ProjectVersion.revision.desc()))
     return [fields(record, "revision timestamp modifier result") for record in records]
 
 @router.get("/{key}/versions/{revision}")
-def version_detail(key: int, revision: int, db: Session = Depends(get_db)):
+def version_detail(key: int, revision: int, db: Session = Depends(get_db), user=Depends(ST_USER)):
+    owned_project(db, key, user, "项目")
     record = db.scalar(select(ProjectVersion).filter_by(project_id=key, revision=revision))
     if not record:
         fail("项目版本不存在", 404)

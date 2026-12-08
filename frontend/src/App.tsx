@@ -12,6 +12,7 @@ import { ProcessRoute } from './ProcessRoute';
 import { RouteDraftAllocation } from './RouteDraftAllocation';
 import { ProjectDialog, Projects, type Updates } from './ProjectActions';
 import { Analysis, Metrics, ReportLink, StationChart, TargetPanel } from './Results';
+import { AdminUserManager, ChangePasswordCard } from './UserManagement';
 import type { CatalogPage, Category, Project, ProjectSummary, User } from './types';
 import { dateText, decimal, Empty, errorText, fixed, Loading, Notice, PageHeading, PanelTitle, percent } from './ui';
 
@@ -43,11 +44,16 @@ function routeUrl(page: Page, id?: number, draftId?: string) {
   return draftId ? address + '?routeDraft=' + encodeURIComponent(draftId) : address;
 }
 
-export default function App() {
+export default function App({ externalUser, onExternalLogout }: { externalUser?: User; onExternalLogout?: () => void } = {}) {
   useLanguage();
-  const [user, setUser] = useState<User | null | undefined>(undefined);
+  const [user, setUser] = useState<User | null | undefined>(externalUser);
   const [error, setError] = useState('');
   useEffect(() => {
+    if (externalUser) {
+      setUser(externalUser);
+      setError('');
+      return;
+    }
     api<User>('/auth/me').then(setUser).catch(error => {
       if (errorText(error) !== '请先登录') setError(errorText(error));
       setUser(null);
@@ -55,12 +61,12 @@ export default function App() {
     const expire = () => setUser(null);
     window.addEventListener('session-expired', expire);
     return () => window.removeEventListener('session-expired', expire);
-  }, []);
+  }, [externalUser]);
   if (user === undefined) return <div className="splash"><Loading/></div>;
   if (error) return <div className="splash"><Notice tone="error">{error}
     <button className="text-button" onClick={() => window.location.reload()}>重试</button></Notice></div>;
   if (!user) return <Login onLogin={setUser} initialError={error}/>;
-  return <Workspace user={user} onLogout={() => setUser(null)}/>;
+  return <Workspace user={user} onLogout={() => { setUser(null); onExternalLogout?.(); }}/>;
 }
 
 function Login({ onLogin, initialError }: {onLogin: (user: User) => void; initialError: string}) {
@@ -107,7 +113,8 @@ function Workspace({ user, onLogout }: {user: User; onLogout: () => void}) {
   const [toast, setToast] = useState('');
   const [dialog, setDialog] = useState<{source?: ProjectSummary; updates?: Updates} | null>(null);
   const dirty = useRef(false);
-  const writable = user.role === 'ADMIN';
+  const writable = true;
+  const isAdmin = user.role === 'ADMIN';
   const page = route.page;
   const current = route.id ?? selected ?? data?.projects.find(item => !item.archived)?.id ?? data?.projects[0]?.id;
   const currentRevision = data?.projects.find(item => item.id === current)?.revision;
@@ -266,15 +273,15 @@ function Workspace({ user, onLogout }: {user: User; onLogout: () => void}) {
       <main className="content">
         {failure && <div className="global-error"><Notice tone="error">{failure} <button className="text-button" onClick={() => void refresh()}>重试</button></Notice></div>}
         {!data && !failure ? <Loading/> : data && <>
-          {page === 'home' && <Dashboard active={active} projects={data.projects} count={data.operationCount}
+          {page === 'home' && <Dashboard active={active} projects={data.projects} count={data.operationCount} isAdmin={isAdmin}
             loading={Boolean(current && !active && !projectError)} projectError={projectError} onOpen={id => navigate('config', id)} onAnalysis={() => navigate('analysis')}
             onProjects={() => navigate('projects')} onCatalog={() => navigate('catalog')} onNew={writable ? newProject : undefined}/>}
           {page === 'catalog' && <Catalog {...shared} onProject={id => navigate('config', id)}/>}
           {page === 'categories' && <Categories {...shared}/>}
-          {page === 'projects' && <Projects projects={data.projects} writable={writable} refresh={refresh} notify={setToast}
+          {page === 'projects' && <Projects projects={data.projects} writable={writable} isAdmin={isAdmin} refresh={refresh} notify={setToast}
             onNew={newProject} onOpen={id => navigate('config', id)} onClone={source => setDialog({ source })} onDeleted={projectDeleted} onEdited={updateActiveProject}/>}
           {page === 'transfer' && <ImportExport {...shared}/>}
-          {page === 'settings' && <SettingsPage user={user} onLogout={() => void logout()}/>}
+          {page === 'settings' && <SettingsPage user={user} onLogout={() => void logout()} notify={setToast}/>}
           {(page === 'config' || page === 'route' || page === 'analysis' || page === 'balance') && (projectError ? <Notice tone="error">{projectError}</Notice> :
             !current ? <section className="panel"><Empty>暂无项目，请先在项目管理中新建。</Empty></section> :
             !active ? <Loading/> : page === 'config' ?
@@ -307,8 +314,8 @@ function Workspace({ user, onLogout }: {user: User; onLogout: () => void}) {
   </div>;
 }
 
-function Dashboard({ active, projects, count, loading, projectError, onOpen, onAnalysis, onProjects, onCatalog, onNew }: {
-  active: Project | null; projects: ProjectSummary[]; count: number; loading: boolean; projectError: string;
+function Dashboard({ active, projects, count, isAdmin, loading, projectError, onOpen, onAnalysis, onProjects, onCatalog, onNew }: {
+  active: Project | null; projects: ProjectSummary[]; count: number; isAdmin?: boolean; loading: boolean; projectError: string;
   onOpen: (id: number) => void; onAnalysis: () => void; onProjects: () => void; onCatalog: () => void; onNew?: () => void;
 }) {
   return <div className="stack dashboard">
@@ -328,9 +335,10 @@ function Dashboard({ active, projects, count, loading, projectError, onOpen, onA
       <div className="overview-grid"><StationChart result={active.result}/><TargetPanel result={active.result}/></div>
     </> : !projectError && <section className="panel"><Empty>暂无项目。{onNew && <button className="text-button" onClick={onNew}>新建项目</button>}</Empty></section>}
     <section className="panel"><PanelTitle title="最近修改项目" actions={<button className="text-button" onClick={onProjects}>全部项目 <ArrowRight size={15}/></button>}/>
-      <div className="table-scroll"><table><thead><tr><th>项目名称 / 编号</th><th>整线 CT（秒）</th><th>UPH</th><th>人工线平衡率</th><th>更新时间</th><th>状态</th></tr></thead>
+      <div className="table-scroll"><table><thead><tr><th>项目名称 / 编号</th>{isAdmin && <th>创建人</th>}<th>整线 CT（秒）</th><th>UPH</th><th>人工线平衡率</th><th>更新时间</th><th>状态</th></tr></thead>
         <tbody>{projects.slice(0, 6).map(item => <tr key={item.id}>
           <td><button className="text-button strong" translate="no" onClick={() => onOpen(item.id)}>{item.name}</button><div className="muted small" translate="no">{item.code}</div></td>
+          {isAdmin && <td className="nowrap muted" translate="no">{item.owner_username || '—'}</td>}
           <td>{decimal(item.result.ct)}</td><td>{fixed(item.result.uph)}</td><td>{percent(item.result.line_balance)}</td>
           <td className="nowrap muted">{dateText(item.updated_at)}</td><td><span className={'pill ' + (item.archived ? 'neutral' : 'success')}>{item.archived ? '已归档' : '进行中'}</span></td>
         </tr>)}</tbody>
@@ -339,7 +347,7 @@ function Dashboard({ active, projects, count, loading, projectError, onOpen, onA
   </div>;
 }
 
-function SettingsPage({ user, onLogout }: {user: User; onLogout: () => void}) {
+function SettingsPage({ user, onLogout, notify }: {user: User; onLogout: () => void; notify: (message: string) => void}) {
   if (user.login_required === false) return <div className="stack">
     <PageHeading title="系统设置"/>
     <section className="panel form-panel"><h2>工作区信息</h2>
@@ -350,10 +358,12 @@ function SettingsPage({ user, onLogout }: {user: User; onLogout: () => void}) {
   return <div className="stack">
     <PageHeading title="系统设置"/>
     <section className="panel form-panel"><h2>当前账号</h2>
-      <dl className="detail-list account-list"><div><dt>账号</dt><dd>{user.username}</dd></div>
-        <div><dt>角色</dt><dd>{user.role === 'ADMIN' ? '管理员' : '只读用户'}</dd></div><div><dt>系统版本</dt><dd>V1.0</dd></div></dl>
+      <dl className="detail-list account-list"><div><dt>账号</dt><dd translate="no">{user.username}</dd></div>
+        <div><dt>角色</dt><dd>{user.role === 'ADMIN' ? '管理员' : '普通用户'}</dd></div><div><dt>系统版本</dt><dd>V1.0</dd></div></dl>
       <div><button className="button secondary" onClick={onLogout}><LogOut size={16}/> 退出登录</button></div>
     </section>
+    <ChangePasswordCard notify={notify}/>
+    {user.role === 'ADMIN' && <AdminUserManager currentUsername={user.username} notify={notify}/>}
   </div>;
 }
 

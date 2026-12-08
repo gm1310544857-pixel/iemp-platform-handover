@@ -6,8 +6,22 @@ import json
 import os
 from pathlib import Path
 import secrets
+import shutil
 import sqlite3
 from tempfile import NamedTemporaryFile
+
+
+def seed_initial_database(database):
+    seed_db = Path(__file__).resolve().parent / "seed_database.db"
+    if database.exists() or not seed_db.is_file():
+        return
+    with NamedTemporaryFile(dir=database.parent, delete=False) as target:
+        temporary = Path(target.name)
+    try:
+        shutil.copy2(seed_db, temporary)
+        temporary.replace(database)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def prepare(data):
@@ -19,6 +33,7 @@ def prepare(data):
     from app.models import User
     from app.projects import upgrade_saved_results
 
+    seed_initial_database(data / "standard_time.db")
     engine = make_engine()
     try:
         migrate(engine)
@@ -98,7 +113,7 @@ def main():
         from app.auth import put_user
         from app.db import make_engine
 
-        password = getpass("Password (10 or more characters): ")
+        password = getpass("Password (6 or more characters): ")
         if password != getpass("Repeat password: "):
             parser.error("Passwords do not match.")
         engine = make_engine()

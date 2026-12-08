@@ -1,5 +1,7 @@
 // Central UI copy. The left column is the original UI text, never a data key.
 const copy = `
+FC 精加工 Time Study|FC Finishing Time Study
+输入目标 CT、人数与工艺特征，自动生成工位分配、人机交互甘特图并导出 Excel。|Enter target CT, operator limits, and process features to auto-generate station plans, Gantt charts, and Excel reports.
 返回优化|Back to optimization
 删除优化记录|Delete optimization record
 优化记录已删除|Optimization record deleted
@@ -9,6 +11,82 @@ const copy = `
 删除后无法恢复此记录。|This record cannot be recovered after deletion.
 正在求解的记录不能删除，请先取消或等待求解完成|This optimization is running. Cancel it or wait for completion before deleting the record
 同工位不同资源默认并行。同一资源按表顺序执行，指定前序的工序等待前序完成。整线同时检查跨工位共享资源的总负荷。|Different resources at one station run in parallel by default. Each resource follows row order and operations wait for their predecessors. Line CT also accounts for the total workload of resources shared across stations.
+同工位不同资源默认并行。同一资源按表顺序执行，指定前序的工序等待前序完成。跨作业点单程每跨一站计 2 秒，并计入下一周期的返回。人工线平衡率包含人工操作和走动。|Different resources at one station run in parallel by default. Each resource follows row order and operations wait for their predecessors. Walking adds 2 s per station hop each way and includes the return trip for the next cycle. Labor balance includes both manual work and walking.
+跨作业点单程每跨一站计 2 秒，并计入下一周期的返回。人工线平衡率包含人工操作和走动。|Walking adds 2 s per station hop each way and includes the return trip for the next cycle. Labor balance includes both manual work and walking.
+（人工操作时间 + 人员走动时间）÷（参与人数 × 整线 CT）。相邻作业点往返计 4 秒。|(Manual work time + operator walking time) / (operator count × line CT). Round-trip walking between adjacent work points adds 4 s.
+统一管理标准工时、产线节拍平衡与包装方案设计|Unified management for standard time, line balancing, and packaging design
+使用管理员或普通用户账号访问平台工作区。|Sign in with an administrator or user account to access the platform.
+普通用户|Standard user
+账号管理|Accounts
+账号与用户管理|Account & User Management
+管理员可直接新增登录账号、设置初始密码、分配角色、重置密码或停用账号|Administrators can create login accounts, set initial passwords, assign roles, reset passwords, or disable accounts
+新增用户账号|Add user account
+登录账号|Username
+例如：zhangsan 或工号|e.g. zhangsan or employee ID
+初始密码（至少 6 位）|Initial password (at least 6 characters)
+请输入 6 位以上密码|Enter at least 6 characters
+账号角色|Account role
+普通用户（只读，可查看、计算与导出）|User (read-only: view, calculate, and export)
+管理员（完整读写与账号管理权限）|Administrator (full read/write and account management)
+新增用户|Add user
+正在创建…|Creating…
+已创建账号|Created account
+用户账号已创建|User account created
+修改本人密码|Change my password
+当前密码|Current password
+新密码（至少 6 位）|New password (at least 6 characters)
+确认新密码|Confirm new password
+更新密码|Update password
+密码已修改|Password updated
+当前密码不正确|Current password is incorrect
+新密码长度须至少为 6 位|New password must be at least 6 characters
+初始密码长度须至少为 6 位|Initial password must be at least 6 characters
+两次输入的新密码不一致|The two new passwords do not match
+请输入账号名称|Enter a username
+启用中|Active
+已停用|Disabled
+重置密码|Reset password
+输入新密码（至少 6 位）|Enter a new password (at least 6 characters)
+确认重置|Confirm reset
+用户密码已重置，该账号旧登录会话已自动失效|Password reset. Previous sessions for this user have been signed out
+用户密码已重置|User password reset
+设为普通用户|Set as user
+设为管理员|Set as admin
+账号角色已更新|Account role updated
+账号已停用|Account disabled
+账号已启用|Account enabled
+账号已删除|Account deleted
+暂无账号记录。|No accounts found.
+该账号已存在|This username already exists
+不能停用当前登录的管理员或取消自身管理员权限|You cannot disable your own account or remove your own admin role
+不能删除当前登录的管理员账号|You cannot delete the currently signed-in administrator
+系统至少需要保留一个启用中的管理员账号|At least one active administrator account must remain
+管理员可新增用户、按系统功能模块分配访问权限、查看或重置密码，普通用户个人项目与包装方案互相隔离|Administrators can create users, assign module permissions, and view or reset passwords. Standard users' projects and packaging plans are isolated from one another
+普通用户（可新建个人项目与方案，数据互相隔离）|User (can create personal projects & plans; isolated per user)
+管理员（全部模块、查看所有用户数据与账号管理）|Administrator (all modules, view all user data & account management)
+可用功能模块权限|Module permissions
+管理员默认拥有全部功能模块权限。|Administrators automatically have access to all modules.
+请至少为普通用户勾选一个可用功能模块|Select at least one module for this user
+请至少为该用户保留一个功能模块权限|Keep at least one module assigned to this user
+分配功能模块权限：|Assign module permissions: 
+保存模块权限|Save permissions
+功能模块权限已更新|Module permissions updated
+功能模块权限|Module permissions
+模块权限|Modules
+全部模块|All modules
+未分配模块|No modules assigned
+显示全部密码|Show all passwords
+隐藏全部密码|Hide all passwords
+显示密码|Show password
+隐藏密码|Hide password
+复制密码|Copy password
+重置后可见|Visible after reset
+创建人|Owner
+改密|Password
+未授权|Unauthorized
+当前账号无权访问该模块|Your account does not have access to this module
+请联系管理员在「账号管理」中为您开启对应功能模块权限。|Ask an administrator to enable this module in Accounts.
+返回平台首页|Back to platform home
 已按实际作业点校验连续生产周期、工序先后和资源占用。|The production cycle, precedence, and resource occupancy are validated at the actual work points.
 当前沿用系统内置工序优先级。发布自定义工艺路线后，优化自动采用新路线。|The built-in operation precedence is in use. Publishing a custom route makes future optimization use that route.
 当前配置尚未通过连续生产排程校验。|This configuration has not passed continuous production schedule validation.

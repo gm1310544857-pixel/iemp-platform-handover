@@ -11,6 +11,7 @@ export type PlanSummary = {
   revision: number
   version: number
   updated_at: string
+  owner_username?: string
 }
 
 export type Revision = Pick<PlanSummary, 'revision' | 'name' | 'code'> & {

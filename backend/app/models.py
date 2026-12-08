@@ -8,13 +8,17 @@ from .db import Base, Seconds
 def timestamp():
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
 
+DEFAULT_USER_MODULES = ["standard-time", "packaging", "training", "quotation"]
+
 class User(Base):
     __tablename__ = "users"
     id: Mapped[int] = mapped_column(primary_key=True)
     username: Mapped[str] = mapped_column(String(80), unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
+    password_plain: Mapped[str] = mapped_column(String(256), default="")
     role: Mapped[str] = mapped_column(String(10))
     active: Mapped[bool] = mapped_column(default=True)
+    modules: Mapped[list[str] | None] = mapped_column(JSON, default=lambda: list(DEFAULT_USER_MODULES))
     __table_args__ = (CheckConstraint("role IN ('ADMIN','READER')", name="user_role"),)
 
 class LoginSession(Base):
@@ -73,6 +77,7 @@ class Project(Base):
     archived: Mapped[bool] = mapped_column(default=False)
     revision: Mapped[int] = mapped_column(default=1)
     source_project_id: Mapped[int | None] = mapped_column(ForeignKey("projects.id"))
+    owner_username: Mapped[str] = mapped_column(String(80), default="admin")
     created_at: Mapped[str] = mapped_column(String(40), default=timestamp)
     updated_at: Mapped[str] = mapped_column(String(40), default=timestamp, onupdate=timestamp)
     __mapper_args__ = {"version_id_col": revision}
@@ -87,6 +92,7 @@ class PackagingPlan(Base):
     archived: Mapped[bool] = mapped_column(default=False)
     revision: Mapped[int] = mapped_column(default=1)
     version: Mapped[int] = mapped_column(default=1)
+    owner_username: Mapped[str] = mapped_column(String(80), default="admin")
     updated_at: Mapped[str] = mapped_column(String(40), default=timestamp, onupdate=timestamp)
     __mapper_args__ = {"version_id_col": version}
 
@@ -160,6 +166,7 @@ class ConfigurationPlan(Base):
     source_project_code: Mapped[str] = mapped_column(String(80))
     source_revision: Mapped[int]
     snapshot: Mapped[dict] = mapped_column(JSON)
+    owner_username: Mapped[str] = mapped_column(String(80), default="admin")
     created_at: Mapped[str] = mapped_column(String(40), default=timestamp)
 
 class ProjectOperationReference(Base):

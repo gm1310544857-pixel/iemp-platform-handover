@@ -6,15 +6,14 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .auth import admin, current_user, get_db
+from .auth import can_access_owned, get_db, require_module
 from .common import commit, fail, fields
 from .models import PackagingPlan, PackagingPlanVersion, User
 
 router = APIRouter(prefix="/packaging-plans")
 Module = Literal["shell", "assembly", "board-box", "rack"]
 Db = Annotated[Session, Depends(get_db)]
-Reader = Annotated[User, Depends(current_user)]
-Editor = Annotated[User, Depends(admin)]
+PkgUser = Annotated[User, Depends(require_module("packaging"))]
 
 
 class PlanWrite(BaseModel):
@@ -53,9 +52,9 @@ class Delete(VersionCheck):
     confirmed: Literal[True]
 
 
-def plan_for(db, module, plan_id, expected_version=None):
+def plan_for(db, module, plan_id, user, expected_version=None):
     plan = db.get(PackagingPlan, plan_id)
-    if plan is None or plan.module != module:
+    if plan is None or plan.module != module or not can_access_owned(user, plan.owner_username):
         fail("包装方案不存在", 404)
     if expected_version is not None and plan.version != expected_version:
         fail("方案已被其他会话修改，请重新打开后重试", 409)
@@ -63,7 +62,7 @@ def plan_for(db, module, plan_id, expected_version=None):
 
 
 def summary(plan):
-    return fields(plan, "id module name code archived revision version updated_at")
+    return fields(plan, "id module name code archived revision version updated_at owner_username")
 
 
 def revision_summary(record):
@@ -83,15 +82,17 @@ def add_version(db, plan, snapshot, user):
 
 
 @router.get("/{module}")
-def list_plans(module: Module, db: Db, user: Reader, archived: bool = False):
-    plans = db.scalars(select(PackagingPlan).where(PackagingPlan.module == module,
-                       PackagingPlan.archived == archived).order_by(PackagingPlan.updated_at.desc(), PackagingPlan.id.desc()))
-    return {"items": [summary(plan) for plan in plans], "writable": user.role == "ADMIN"}
+def list_plans(module: Module, db: Db, user: PkgUser, archived: bool = False):
+    stmt = select(PackagingPlan).where(PackagingPlan.module == module, PackagingPlan.archived == archived)
+    if user.role != "ADMIN":
+        stmt = stmt.where(PackagingPlan.owner_username == user.username)
+    plans = db.scalars(stmt.order_by(PackagingPlan.updated_at.desc(), PackagingPlan.id.desc()))
+    return {"items": [summary(plan) for plan in plans], "writable": True}
 
 
 @router.post("/{module}", status_code=201)
-def create_plan(module: Module, body: PlanWrite, db: Db, user: Editor):
-    plan = PackagingPlan(module=module, name=body.name, code=body.code)
+def create_plan(module: Module, body: PlanWrite, db: Db, user: PkgUser):
+    plan = PackagingPlan(module=module, name=body.name, code=body.code, owner_username=user.username)
     db.add(plan)
     db.flush()
     add_version(db, plan, body.snapshot, user)
@@ -100,14 +101,14 @@ def create_plan(module: Module, body: PlanWrite, db: Db, user: Editor):
 
 
 @router.get("/{module}/{plan_id}")
-def open_plan(module: Module, plan_id: int, db: Db, user: Reader):
-    plan = plan_for(db, module, plan_id)
+def open_plan(module: Module, plan_id: int, db: Db, user: PkgUser):
+    plan = plan_for(db, module, plan_id, user)
     return {**summary(plan), "snapshot": snapshot_for(db, plan, plan.revision).snapshot}
 
 
 @router.put("/{module}/{plan_id}")
-def save_plan(module: Module, plan_id: int, body: PlanUpdate, db: Db, user: Editor):
-    plan = plan_for(db, module, plan_id, body.version)
+def save_plan(module: Module, plan_id: int, body: PlanUpdate, db: Db, user: PkgUser):
+    plan = plan_for(db, module, plan_id, user, body.version)
     if plan.archived:
         fail("请先恢复已归档的方案", 409)
     previous = snapshot_for(db, plan, plan.revision)
@@ -121,8 +122,8 @@ def save_plan(module: Module, plan_id: int, body: PlanUpdate, db: Db, user: Edit
 
 
 @router.get("/{module}/{plan_id}/versions")
-def list_versions(module: Module, plan_id: int, db: Db, user: Reader):
-    plan = plan_for(db, module, plan_id)
+def list_versions(module: Module, plan_id: int, db: Db, user: PkgUser):
+    plan = plan_for(db, module, plan_id, user)
     # Select metadata only, without loading the potentially large result snapshots.
     columns = [getattr(PackagingPlanVersion, field) for field in ("revision", "name", "code", "modifier", "created_at")]
     revisions = db.execute(select(*columns).where(PackagingPlanVersion.plan_id == plan.id)
@@ -131,23 +132,23 @@ def list_versions(module: Module, plan_id: int, db: Db, user: Reader):
 
 
 @router.get("/{module}/{plan_id}/versions/{revision}")
-def open_version(module: Module, plan_id: int, revision: int, db: Db, user: Reader):
-    plan = plan_for(db, module, plan_id)
+def open_version(module: Module, plan_id: int, revision: int, db: Db, user: PkgUser):
+    plan = plan_for(db, module, plan_id, user)
     record = snapshot_for(db, plan, revision)
     return {"plan": summary(plan), **revision_summary(record), "snapshot": record.snapshot}
 
 
 @router.put("/{module}/{plan_id}/archive")
-def archive_plan(module: Module, plan_id: int, body: Archive, db: Db, user: Editor):
-    plan = plan_for(db, module, plan_id, body.version)
+def archive_plan(module: Module, plan_id: int, body: Archive, db: Db, user: PkgUser):
+    plan = plan_for(db, module, plan_id, user, body.version)
     plan.archived = body.archived
     commit(db)
     return summary(plan)
 
 
 @router.delete("/{module}/{plan_id}", status_code=204)
-def delete_plan(module: Module, plan_id: int, body: Delete, db: Db, user: Editor):
-    plan = plan_for(db, module, plan_id, body.version)
+def delete_plan(module: Module, plan_id: int, body: Delete, db: Db, user: PkgUser):
+    plan = plan_for(db, module, plan_id, user, body.version)
     db.delete(plan)
     commit(db)
     return Response(status_code=204)

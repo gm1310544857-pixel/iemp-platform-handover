@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowDownToLine, History, Trash2 } from 'lucide-react';
 import { api, request } from './api';
+import { useLanguage } from './i18n/Language';
 import type { Project } from './types';
 import type { Candidate, Draft, PeriodicRunTargets, PeriodicMode, PeriodicView, Run, RunSummary, SavedVersion, Workbench } from './balanceTypes';
 import { periodicModeNames, runStatuses, strategies } from './balanceTypes';
@@ -23,6 +24,7 @@ export function Balance({ project, writable, onProjectSaved, notify, onConfig, m
   notify: (message: string) => void; onConfig: () => void;
   mode: BalanceMode; onModeChange: (mode: BalanceMode) => void;
 }) {
+  const { language } = useLanguage();
   const path = '/projects/' + project.id;
   const endpoint = path + '/balance';
   const editable = writable && !project.archived;
@@ -224,7 +226,7 @@ export function Balance({ project, writable, onProjectSaved, notify, onConfig, m
         </select>
       </label>}
       {comparisonRun?.status === 'COMPLETED' && candidate && <a className="button secondary"
-        href={`/api${endpoint}/runs/${comparisonRun.id}/candidates/${candidate.id}/export`}>
+        href={`/api${endpoint}/runs/${comparisonRun.id}/candidates/${candidate.id}/export${language === 'en' ? '?lang=en' : ''}`}>
         <ArrowDownToLine size={16}/> 导出 Excel
       </a>}
       <button className="button secondary" onClick={onConfig}>工艺配置</button>

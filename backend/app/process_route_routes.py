@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .auth import admin, current_user, get_db
+from .auth import get_db, require_module, require_project_access
 from .balance import local_predecessors
 from .balance_policy import independent_rule_parents, serial_stations_for
 from .balance_schema import ConfirmInput
@@ -17,7 +17,8 @@ from .process_route_presets import builtin_preset, current_route_definition
 from .projects import catalog_for, details, exact_json, saved_configuration, snapshot, write_graph
 from .route_schema import RouteDefinition, RouteDraftAssignments, RouteDraftInput
 
-router = APIRouter(prefix="/projects/{key}/route", dependencies=[Depends(current_user)])
+ST_USER = require_module("standard-time")
+router = APIRouter(prefix="/projects/{key}/route", dependencies=[Depends(require_project_access)])
 DRAFT_FIELDS = "id source_revision modifier created_at applied_revision definition preview"
 
 
@@ -167,7 +168,7 @@ def route_view(key: int, db: Session = Depends(get_db)):
 
 
 @router.post("/drafts", status_code=201)
-def route_draft(key: int, body: RouteDraftInput, db: Session = Depends(get_db), user=Depends(admin)):
+def route_draft(key: int, body: RouteDraftInput, db: Session = Depends(get_db), user=Depends(ST_USER)):
     _, source = source_project(db, key, body.revision)
     return save_draft(db, key, body.revision, source, body.definition, user.username, allow_pending=True)
 
@@ -197,7 +198,7 @@ def route_draft_details(key: int, draft_id: str, db: Session = Depends(get_db)):
 
 
 @router.post("/drafts/{draft_id}/assignments", status_code=201)
-def assign_route_draft(key: int, draft_id: str, body: RouteDraftAssignments, db: Session = Depends(get_db), user=Depends(admin)):
+def assign_route_draft(key: int, draft_id: str, body: RouteDraftAssignments, db: Session = Depends(get_db), user=Depends(ST_USER)):
     project, source = source_project(db, key, body.revision)
     draft = get_draft(db, key, draft_id)
     if draft.applied_revision is not None or draft.source_revision != project.revision:
@@ -213,7 +214,7 @@ def assign_route_draft(key: int, draft_id: str, body: RouteDraftAssignments, db:
 
 
 @router.post("/drafts/{draft_id}/apply")
-def apply_route(key: int, draft_id: str, body: ConfirmInput, db: Session = Depends(get_db), user=Depends(admin)):
+def apply_route(key: int, draft_id: str, body: ConfirmInput, db: Session = Depends(get_db), user=Depends(ST_USER)):
     project, source = source_project(db, key, body.revision)
     draft = get_draft(db, key, draft_id)
     if draft.applied_revision is not None or draft.source_revision != project.revision:

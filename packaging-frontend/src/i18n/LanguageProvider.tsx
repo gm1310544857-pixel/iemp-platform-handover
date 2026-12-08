@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { resultMessages } from './resultMessages'
 
-type Language = 'zh-CN' | 'en'
+export type Language = 'zh-CN' | 'en'
 
 const embeddedInPlatform = typeof window !== 'undefined' && window.parent !== window
 function initialLanguage(): Language {
@@ -485,7 +485,7 @@ const validationRequirements: Readonly<Record<string, string>> = {
   '须大于等于 0 mm。': 'must be at least 0 mm.',
 }
 
-function translateCopy(text: string): string {
+export function translateCopy(text: string): string {
   if (!hasChinese.test(text)) return text
   const trimmed = text.trim()
   const exact = englishByChinese.get(text) ?? englishByChinese.get(trimmed)

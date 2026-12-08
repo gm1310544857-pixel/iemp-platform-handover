@@ -104,8 +104,8 @@ export function ProjectDialog({ projects, source, updates, onClose, onSaved }: {
   </Modal>;
 }
 
-export function Projects({ projects, writable, onNew, onOpen, onClone, refresh, notify, onDeleted, onEdited }: {
-  projects: ProjectSummary[]; writable: boolean; onNew: () => void; onOpen: (id: number) => void;
+export function Projects({ projects, writable, isAdmin, onNew, onOpen, onClone, refresh, notify, onDeleted, onEdited }: {
+  projects: ProjectSummary[]; writable: boolean; isAdmin?: boolean; onNew: () => void; onOpen: (id: number) => void;
   onClone: (project: ProjectSummary) => void; refresh: () => Promise<void>; notify: (message: string) => void;
   onDeleted: (id: number) => Promise<void>;
   onEdited: (project: Project) => void;
@@ -156,9 +156,10 @@ export function Projects({ projects, writable, onNew, onOpen, onClone, refresh, 
         {query && <button className="text-button" onClick={() => setQuery('')}>清空搜索</button>}
         <span className="muted small">共 {list.length} 个项目</span>
       </div>
-      <div className="table-scroll"><table><thead><tr><th>项目名称 / 编号</th><th>目标 CT</th><th>整线 CT</th><th>UPH</th><th>人工线平衡率</th><th>最后修改</th><th>操作</th></tr></thead>
+      <div className="table-scroll"><table><thead><tr><th>项目名称 / 编号</th>{isAdmin && <th>创建人</th>}<th>目标 CT</th><th>整线 CT</th><th>UPH</th><th>人工线平衡率</th><th>最后修改</th><th>操作</th></tr></thead>
         <tbody>{list.map(project => <tr key={project.id}>
           <td><button className="text-button strong" translate="no" onClick={() => onOpen(project.id)}>{project.name}</button><div className="muted small" translate="no">{project.code}</div></td>
+          {isAdmin && <td className="nowrap muted" translate="no">{project.owner_username || '—'}</td>}
           <td>{decimal(project.target_ct)} 秒</td><td>{decimal(project.result.ct)}</td><td>{fixed(project.result.uph)}</td>
           <td>{percent(project.result.line_balance)}</td><td className="nowrap muted">{dateText(project.updated_at)}</td>
           <td><div className="row-actions project-row-actions"><button className="text-button" onClick={() => onOpen(project.id)}>配置 <ArrowRight size={13}/></button>

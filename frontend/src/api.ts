@@ -14,6 +14,7 @@ async function fetchApi(path: string, options: RequestInit) {
 
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   const response = await fetchApi(path, options);
+  if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;
 }
 

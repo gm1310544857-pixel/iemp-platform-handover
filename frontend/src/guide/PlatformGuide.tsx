@@ -44,7 +44,9 @@ export function PlatformGuide({ modules }: {modules: readonly ModuleLink[]}) {
     training: [training],
     quotation: [quotation],
   };
-  const chapters = modules.map(module => ({ ...module, topics: byModule[module.id] }));
+  const chapters = modules
+    .filter(module => Boolean(byModule[module.id]?.length))
+    .map(module => ({ ...module, topics: byModule[module.id] }));
   const topics = [start, ...chapters.flatMap(chapter => chapter.topics)];
   const [selected, setSelected] = useState(currentTopic);
   const position = Math.max(0, topics.findIndex(topic => topic.id === selected));

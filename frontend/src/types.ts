@@ -2,7 +2,8 @@ export type ResourceType = 'OPERATOR' | 'MACHINE';
 export const resourceNames: Record<ResourceType, string> = {
   OPERATOR: '人工', MACHINE: '机器',
 };
-export interface User { username: string; role: 'ADMIN' | 'READER'; login_required?: boolean }
+export type ModuleKey = 'standard-time' | 'packaging' | 'training' | 'quotation';
+export interface User { username: string; role: 'ADMIN' | 'READER'; login_required?: boolean; modules?: ModuleKey[] }
 export interface Category { id: number; code: string; name: string; sort_order: number; active: boolean }
 export interface Operation {
   id: number; category_id: number; category: string; category_name: string; category_active: boolean;
@@ -32,6 +33,7 @@ export interface Result extends ResultSummary {
 export interface ProjectMeta { code: string; name: string; model: string; target_ct: string; remark: string }
 export interface ProjectSummary extends ProjectMeta {
   id: number; revision: number; archived: boolean; created_at: string; updated_at: string; source_project_id: number | null;
+  owner_username?: string;
   result: ResultSummary;
 }
 export interface Resource { code: string; resource_type: ResourceType }

@@ -15,11 +15,11 @@ InstallDir "$PROGRAMFILES64\IEMP"
 SetCompressor zlib
 ShowInstDetails show
 ShowUninstDetails show
-VIProductVersion "1.0.2026.1127"
+VIProductVersion "1.0.2026.1208"
 VIAddVersionKey "ProductName" "${PRODUCT}"
 VIAddVersionKey "FileDescription" "IEMP Windows Server x64 Setup"
-VIAddVersionKey "FileVersion" "1.0.2026.1127"
-VIAddVersionKey "ProductVersion" "1.0.2026.1127"
+VIAddVersionKey "FileVersion" "1.0.2026.1208"
+VIAddVersionKey "ProductVersion" "1.0.2026.1208"
 
 Var Port
 Var Lan
@@ -28,7 +28,7 @@ Var LanBox
 Var Mutex
 
 !define MUI_ABORTWARNING
-!define MUI_FINISHPAGE_TEXT "服务已启动，服务器重启后也会自动启动。$\r$\n$\r$\n首次安装请以管理员身份读取 %ProgramData%\IEMP\first-login.txt，获取登录账号。开始菜单中的平台快捷方式可在服务器本机打开网页。"
+!define MUI_FINISHPAGE_TEXT "服务已启动，服务器重启后也会自动启动。$\r$\n$\r$\n首次安装已自动载入原始业务数据，默认管理员账号为 admin，初始密码为 abc123123。登录后请通过右上角「账号管理」或「系统设置」修改密码并新增普通用户。开始菜单中的平台快捷方式可在服务器本机打开网页。"
 !insertmacro MUI_PAGE_WELCOME
 Page custom SettingsPage SaveSettings
 !insertmacro MUI_PAGE_INSTFILES
@@ -149,6 +149,7 @@ stage_payload:
     SetOutPath "$INSTDIR"
     File "configure.ps1"
     File "Windows Server 部署说明.txt"
+    File "IEMP-Windows-Server-部署与操作手册.md"
     ${DisableX64FSRedirection}
     nsExec::ExecToLog '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$INSTDIR\configure.ps1" -Action Stage'
     Pop $0
@@ -177,7 +178,7 @@ stage_payload:
     WriteRegStr HKLM "${UNINSTALLKEY}" "DisplayName" "${PRODUCT}"
     WriteRegStr HKLM "${UNINSTALLKEY}" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
     WriteRegStr HKLM "${UNINSTALLKEY}" "InstallLocation" "$INSTDIR"
-    WriteRegStr HKLM "${UNINSTALLKEY}" "DisplayVersion" "1.0.2026.1127"
+    WriteRegStr HKLM "${UNINSTALLKEY}" "DisplayVersion" "1.0.2026.1208"
     WriteRegDWORD HKLM "${UNINSTALLKEY}" "NoModify" 1
     WriteRegDWORD HKLM "${UNINSTALLKEY}" "NoRepair" 1
     CreateDirectory "$SMPROGRAMS\${PRODUCT}"
@@ -207,6 +208,7 @@ Section "Uninstall"
     RMDir "$SMPROGRAMS\${PRODUCT}"
     Delete "$INSTDIR\configure.ps1"
     Delete "$INSTDIR\Windows Server 部署说明.txt"
+    Delete "$INSTDIR\IEMP-Windows-Server-部署与操作手册.md"
     Delete "$INSTDIR\Uninstall.exe"
     RMDir /r "$PROGRAMFILES64\IEMP\payload"
     RMDir /r "$PROGRAMFILES64\IEMP\staging"

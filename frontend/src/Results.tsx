@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Activity, ArrowDownToLine, BarChart3, Gauge, Layers3, LayoutGrid, Users } from 'lucide-react';
+import { useLanguage } from './i18n/Language';
 import type { DecimalValue, Result, ResultSummary } from './types';
 import { decimal, fixed, percent, Loading, Notice, PanelTitle, Empty } from './ui';
 
@@ -145,6 +146,8 @@ function AnalysisComparisonPanel({ title, axis, before, after, reference }: {
 }
 
 export function ReportLink({ id, revision }: {id: number; revision: number}) {
-  return <a className="button secondary" href={'/api/projects/' + id + '/export?revision=' + revision}><ArrowDownToLine size={16}/> 导出 Excel</a>;
+  const { language } = useLanguage();
+  const suffix = language === 'en' ? '&lang=en' : '';
+  return <a className="button secondary" href={'/api/projects/' + id + '/export?revision=' + revision + suffix}><ArrowDownToLine size={16}/> 导出 Excel</a>;
 }
 

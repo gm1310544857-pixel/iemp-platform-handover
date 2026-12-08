@@ -34,7 +34,7 @@ def main():
     elif args.command == "seed":
         load_seed(engine, args.file)
     elif args.command == "user":
-        password = getpass("密码（至少 10 位）: ")
+        password = getpass("密码（至少 6 位）: ")
         if password != getpass("确认密码: "):
             parser.error("两次输入的密码不一致")
         try:

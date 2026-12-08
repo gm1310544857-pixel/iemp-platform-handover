@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
 
-from . import auth, balance_routes, catalog, configuration_plans, exports, imports, packaging_plans, process_route_routes, projects
+from . import auth, balance_routes, catalog, configuration_plans, exports, fc_timestudy_routes, imports, packaging_plans, process_route_routes, projects
 from .db import ROOT, make_engine
 
 def create_app(engine=None, *, require_login=None):
@@ -32,6 +32,7 @@ def create_app(engine=None, *, require_login=None):
             "code": "编号", "name": "名称", "target_ct": "目标 CT",
             "seconds": "最终标准工时", "sort_order": "排序", "category_id": "分类",
             "username": "账号", "password": "密码",
+            "current_password": "当前密码", "new_password": "新密码",
         }
         descriptions = {
             "missing": "为必填项", "greater_than": "须大于 0", "decimal_max_places": "最多保留三位小数",
@@ -56,7 +57,8 @@ def create_app(engine=None, *, require_login=None):
         return {"status": "ok"}
 
     for router in (auth.router, imports.router, exports.router, catalog.router, projects.router,
-                   balance_routes.router, process_route_routes.router, packaging_plans.router, configuration_plans.router):
+                   balance_routes.router, process_route_routes.router, packaging_plans.router, configuration_plans.router,
+                   fc_timestudy_routes.router):
         app.include_router(router, prefix="/api")
 
     dist = ROOT / "frontend/dist"

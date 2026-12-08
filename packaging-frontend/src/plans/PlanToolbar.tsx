@@ -39,8 +39,8 @@ export function PlanToolbar<S extends PlanSnapshot>({ module, snapshot, createBl
 
   useEffect(() => {
     const controller = new AbortController()
-    void planRequest<{ role: string }>('/auth/me', 'GET', undefined, controller.signal)
-      .then(user => setWritable(user.role === 'ADMIN')).catch(() => {})
+    void planRequest<{ role: string; modules?: string[] }>('/auth/me', 'GET', undefined, controller.signal)
+      .then(user => setWritable(user.role === 'ADMIN' || (user.modules?.includes('packaging') ?? false))).catch(() => {})
     return () => controller.abort()
   }, [])
 

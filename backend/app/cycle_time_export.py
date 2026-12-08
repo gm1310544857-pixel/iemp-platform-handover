@@ -77,12 +77,15 @@ def cycle_time_workbook(project, result, assignments, groups, description, *, va
     return book
 
 
-def balance_comparison_workbook(project, baseline, candidate, version, run_id):
+def balance_comparison_workbook(project, baseline, candidate, version, run_id, *, lang: str = "zh-CN"):
+    english = lang == "en"
+    before_label = "Before" if english else "优化前"
+    after_label = "After" if english else "优化后"
     book = load_workbook(TEMPLATE)
     before = book[SHEET]
     after = book.copy_worksheet(before)
-    before.title = "优化前"
-    after.title = "优化后"
+    before.title = before_label
+    after.title = after_label
     book.remove(book["Chart Helper"])
 
     table = deepcopy(before.tables["StationOpsTable"])
@@ -94,10 +97,10 @@ def balance_comparison_workbook(project, baseline, candidate, version, run_id):
 
     source = f'{project["code"]} | {version} | Run {run_id}'
     baseline_groups = {station["code"]: station["points"] for station in baseline["stations"] if station.get("points")}
-    fill_cycle_time_sheet(before, project, baseline, project["assignments"], baseline_groups, f"{source} | 优化前")
+    fill_cycle_time_sheet(before, project, baseline, project["assignments"], baseline_groups, f"{source} | {before_label}")
     status = candidate["validation_status"]
     fill_cycle_time_sheet(after, project, candidate["result"], candidate["assignments"],
-                          candidate.get("station_groups"), f'{source} | Candidate {candidate["id"]} | {status} | 优化后',
+                          candidate.get("station_groups"), f'{source} | Candidate {candidate["id"]} | {status} | {after_label}',
                           validation=status)
     return book
 

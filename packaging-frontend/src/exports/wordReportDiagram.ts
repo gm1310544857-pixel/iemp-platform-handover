@@ -1,10 +1,11 @@
 import type { PresentationDimensions } from '../modules/presentation/presentationSpec'
+import type { Language } from '../i18n/LanguageProvider'
 import type { ReportBox, ReportGeometry } from './wordReportData'
 
 const views = [
-  { title: '俯视图（底层）', across: 'length', up: 'width' },
-  { title: '正视图', across: 'length', up: 'height' },
-  { title: '侧视图', across: 'width', up: 'height' },
+  { title: '俯视图（底层）', enTitle: 'Top view (bottom layer)', across: 'length', up: 'width' },
+  { title: '正视图', enTitle: 'Front view', across: 'length', up: 'height' },
+  { title: '侧视图', enTitle: 'Side view', across: 'width', up: 'height' },
 ] as const
 
 type Rectangle = { left: number; top: number; width: number; height: number }
@@ -44,7 +45,8 @@ function drawDimension(context: CanvasRenderingContext2D, x: number, y: number, 
   context.restore()
 }
 
-export async function renderWordDiagram(outer: PresentationDimensions, geometry: ReportGeometry) {
+export async function renderWordDiagram(outer: PresentationDimensions, geometry: ReportGeometry, language: Language = 'zh-CN') {
+  const english = language === 'en'
   const canvas = document.createElement('canvas')
   canvas.width = 1500
   canvas.height = 600
@@ -69,8 +71,8 @@ export async function renderWordDiagram(outer: PresentationDimensions, geometry:
     const bottom = top + high * scale
 
     context.fillStyle = '#111'
-    context.font = 'bold 31px SimSun, serif'
-    context.fillText(view.title, center, 555, 450)
+    context.font = english ? 'bold 28px "Times New Roman", Arial, sans-serif' : 'bold 31px SimSun, serif'
+    context.fillText(english ? view.enTitle : view.title, center, 555, 450)
 
     const rect = (dimensions: Rectangle, fill: string, stroke: string, lineWidth: number) => {
       const { left: x, top: y, width, height } = dimensions

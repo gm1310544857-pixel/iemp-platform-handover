@@ -1,4 +1,4 @@
-import { confirmAction } from './i18n/Language';
+import { confirmAction, useLanguage } from './i18n/Language';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowDownToLine, ArrowDownUp, ChevronLeft, ChevronRight, Copy, FileClock, Pencil, Plus, Search, Trash2, Upload } from 'lucide-react';
 import { api, downloadFile, query, request } from './api';
@@ -19,6 +19,8 @@ function operationForm(op?: Operation, copy = false): OpDraft {
 }
 
 export function Catalog({ categories, writable, refresh, notify, onProject }: Shared & { onProject: (id: number) => void }) {
+  const { language } = useLanguage();
+  const langParam = language === 'en' ? 'en' : undefined;
   const [q, setQ] = useState('');
   const [category, setCategory] = useState('');
   const [status, setStatus] = useState('all');
@@ -41,6 +43,9 @@ export function Catalog({ categories, writable, refresh, notify, onProject }: Sh
   const [selectionError, setSelectionError] = useState('');
   const filters = { q, category_id: category, status };
   const params = query({ ...filters, ...sort });
+  const exportParams = query({ ...filters, ...sort, lang: langParam });
+  const exportCsvParams = query({ ...filters, ...sort, format: 'csv', lang: langParam });
+  const templateHref = '/api/operations/template' + query({ lang: langParam });
   useEffect(() => {
     const controller = new AbortController();
     setFailure('');
@@ -83,7 +88,8 @@ export function Catalog({ categories, writable, refresh, notify, onProject }: Sh
     setSelectionBusy(true);
     setSelectionError('');
     try {
-      await downloadFile('/operations/export' + query({ format, ...sort }), '标准工时库-已选.' + format,
+      const fileName = language === 'en' ? 'Standard_Time_Library_Selected.' + format : '标准工时库-已选.' + format;
+      await downloadFile('/operations/export' + query({ format, ...sort, lang: langParam }), fileName,
         request('POST', { ids: [...selected] }));
     } catch (error) { setSelectionError(errorText(error)); }
     finally { setSelectionBusy(false); }
@@ -130,10 +136,10 @@ export function Catalog({ categories, writable, refresh, notify, onProject }: Sh
   };
   return <div className="stack">
     <PageHeading title="标准工时库" actions={<>
-      <a className="button secondary" href="/api/operations/template"><ArrowDownToLine size={16}/> 下载模板</a>
+      <a className="button secondary" href={templateHref}><ArrowDownToLine size={16}/> 下载模板</a>
       {writable && <button className="button secondary" onClick={() => setImportOpen(true)}><Upload size={16}/> 导入工时</button>}
-      <a className="button secondary" title="按当前筛选导出" href={'/api/operations/export' + params}><ArrowDownToLine size={16}/> 导出 Excel</a>
-      <a className="button secondary" title="按当前筛选导出" href={'/api/operations/export' + params + '&format=csv'}><ArrowDownToLine size={16}/> 导出 CSV</a>
+      <a className="button secondary" title="按当前筛选导出" href={'/api/operations/export' + exportParams}><ArrowDownToLine size={16}/> 导出 Excel</a>
+      <a className="button secondary" title="按当前筛选导出" href={'/api/operations/export' + exportCsvParams}><ArrowDownToLine size={16}/> 导出 CSV</a>
       {writable && <button className="button primary" onClick={() => edit()}><Plus size={16}/> 新增工序</button>}
     </>}/>
     {failure && <Notice tone="error">{failure}</Notice>}
@@ -406,7 +412,7 @@ function OperationImport({ onImported, notify, onBusyChange }: {
   return <div className="stack">
     <div className="stack">
       <p className="muted">上传 Excel、UTF-8 CSV 或种子 JSON。预览后确认写入。</p>
-      <div><a href="/api/operations/template" className="text-button"><ArrowDownToLine size={15}/> 下载标准工时导入模板</a></div>
+      <div><a href={'/api/operations/template' + query({ lang: useLanguage().language === 'en' ? 'en' : undefined })} className="text-button"><ArrowDownToLine size={15}/> 下载标准工时导入模板</a></div>
       <label className="upload-field"><Upload size={20}/> 选择导入文件 <input type="file" accept=".xlsx,.csv,.json" disabled={busy}
         onChange={event => { setFile(event.target.files?.[0] || null); setPreview(null); setFailure(''); }}/></label>
       <label className="check"><input type="checkbox" checked={overwrite} disabled={busy} onChange={event => { setOverwrite(event.target.checked); setPreview(null); }}/> 允许更新已存在的工序编号</label>
@@ -426,12 +432,14 @@ function OperationImport({ onImported, notify, onBusyChange }: {
 }
 
 export function ImportExport({ writable, refresh, notify }: Omit<Shared, 'categories'>) {
+  const { language } = useLanguage();
+  const langParam = language === 'en' ? 'en' : undefined;
   return <div className="stack">
     <PageHeading title="导入导出"/>
     <section className="panel form-panel"><h2>标准工时库导出</h2>
-      <div className="actions"><a href="/api/operations/export" className="button secondary"><ArrowDownToLine size={16}/> 全库 Excel</a>
-        <a href="/api/operations/export?format=csv" className="button secondary"><ArrowDownToLine size={16}/> 全库 CSV</a>
-        <a href="/api/operations/template" className="button secondary"><ArrowDownToLine size={16}/> 空白导入模板</a></div>
+      <div className="actions"><a href={'/api/operations/export' + query({ lang: langParam })} className="button secondary"><ArrowDownToLine size={16}/> 全库 Excel</a>
+        <a href={'/api/operations/export' + query({ format: 'csv', lang: langParam })} className="button secondary"><ArrowDownToLine size={16}/> 全库 CSV</a>
+        <a href={'/api/operations/template' + query({ lang: langParam })} className="button secondary"><ArrowDownToLine size={16}/> 空白导入模板</a></div>
     </section>
     {writable && <section className="panel form-panel"><h2>批量导入</h2>
       <OperationImport notify={notify} onImported={() => void refresh()}/>

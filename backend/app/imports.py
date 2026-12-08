@@ -12,19 +12,22 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .auth import admin, get_db
+from .auth import get_db, require_module
 from .catalog import apply_operation
 from .common import commit, fail
 from .models import Category, Operation
 from .schemas import CategoryInput, OperationInput
 
-router = APIRouter(prefix="/operations/import", dependencies=[Depends(admin)])
+ST_USER = require_module("standard-time")
+router = APIRouter(prefix="/operations/import", dependencies=[Depends(ST_USER)])
 TEMPLATE_SHEET = "标准工时库"
+TEMPLATE_SHEET_EN = "Standard Time Library"
 HEADERS = ("类别", "工序编号", "原始工序名称", "中文名称", "最终标准工时（秒）", "备注", "状态")
+HEADERS_EN = ("Category", "Operation ID", "Operation Name", "Chinese Name", "Final Time(s)", "Comment", "Status")
 KEYS = ("category", "code", "name", "name_zh", "seconds", "remark", "active")
 SOURCE_HEADERS = dict(zip(
-    ("Category", "Operation ID", "Operation Name", "Final Time(s)", "Comment"),
-    ("category", "code", "name", "seconds", "remark"),
+    ("Category", "Operation ID", "Operation Name", "Chinese Name", "Final Time(s)", "Comment", "Status"),
+    KEYS,
 ))
 HEADER_MAP = {**dict(zip(HEADERS, KEYS)), **dict(zip(KEYS, KEYS)), **SOURCE_HEADERS}
 
@@ -53,7 +56,7 @@ def parse_file(filename, raw):
                     fail("Excel 解压后体积超过限制")
             book = load_workbook(BytesIO(raw), read_only=True, data_only=True, keep_links=False)
             try:
-                sheet = next((book[name] for name in ("Standard Time Database", TEMPLATE_SHEET) if name in book),
+                sheet = next((book[name] for name in ("Standard Time Database", TEMPLATE_SHEET, TEMPLATE_SHEET_EN) if name in book),
                              book.worksheets[0])
                 if sheet.max_row and sheet.max_row > 100_000:
                     fail("单次 Excel 导入最多支持十万行")
@@ -147,7 +150,7 @@ def preview(file: UploadFile, update_existing: bool = Form(False), db: Session =
 
 @router.post("/commit")
 def commit_import(file: UploadFile, token: str = Form(...), update_existing: bool = Form(False),
-                  db: Session = Depends(get_db), user=Depends(admin)):
+                  db: Session = Depends(get_db), user=Depends(ST_USER)):
     result, changes, categories = plan_import(db, file.filename, upload_bytes(file), update_existing)
     if token != result["token"]:
         fail("文件或工时库已变化，请重新预览", 409)

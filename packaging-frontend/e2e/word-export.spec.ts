@@ -76,3 +76,62 @@ for (const [module, loadDemo, generate] of modules) {
     expect([...diagram!.slice(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10])
   })
 }
+
+test('English mode exports pure English Word, CSV, and JSON documents', async ({ page }, testInfo) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Switch to English' }).click()
+  await page.getByRole('button', { name: 'Load MIA shell reference dimensions' }).click()
+  await page.getByRole('button', { name: 'Generate packaging plan', exact: true }).click()
+
+  // 1. Export Word in English
+  const [wordDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Export Word', exact: true }).click(),
+  ])
+  expect(wordDownload.suggestedFilename()).toContain('Shell_Carton_Packaging')
+  expect(wordDownload.suggestedFilename()).toMatch(/\.docx$/)
+  expect(wordDownload.suggestedFilename()).not.toMatch(/[\u4e00-\u9fff]/)
+  const wordPath = testInfo.outputPath('plan-en.docx')
+  await wordDownload.saveAs(wordPath)
+  const files = unzipSync(await readFile(wordPath))
+  for (const part of ['word/header1.xml', 'word/footer1.xml', 'word/document.xml']) {
+    const xml = strFromU8(files[part])
+    const plain = xml.replace(/<[^>]+>/g, '')
+    expect(plain, `${part} should not contain Chinese`).not.toMatch(/[\u4e00-\u9fff]/)
+  }
+  const docXml = strFromU8(files['word/document.xml'])
+  expect(docXml).toContain('Packaging Specifications')
+  expect(docXml).toContain('Shell Carton Packaging')
+  expect(docXml).toContain('Pallet &amp; Stacking')
+  expect(strFromU8(files['word/header1.xml'])).toContain('Fuel Tank Packaging Design Specification')
+
+  // 2. Export CSV in English
+  const [csvDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Export CSV', exact: true }).click(),
+  ])
+  expect(csvDownload.suggestedFilename()).toBe('candidate-packaging-plans.csv')
+  const csvPath = testInfo.outputPath('plans-en.csv')
+  await csvDownload.saveAs(csvPath)
+  const csvText = await readFile(csvPath, 'utf-8')
+  expect(csvText).toContain('Carton body outer L (excl. lid)')
+  expect(csvText).not.toMatch(/[\u4e00-\u9fff]/)
+
+  // 3. Export JSON in English
+  const [jsonDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Export JSON', exact: true }).click(),
+  ])
+  expect(jsonDownload.suggestedFilename()).toMatch(/-packaging-plan\.json$/)
+  const jsonPath = testInfo.outputPath('plan-en.json')
+  await jsonDownload.saveAs(jsonPath)
+  const jsonText = await readFile(jsonPath, 'utf-8')
+  expect(jsonText).toContain('Pending manual confirmation')
+  expect(jsonText).not.toMatch(/[\u4e00-\u9fff]/)
+
+  // 4. Printable report in English
+  const printable = page.getByTestId('printable-report')
+  const printText = await printable.innerText()
+  expect(printText).toContain('Packaging Plan Print Report')
+  expect(printText).not.toMatch(/[\u4e00-\u9fff]/)
+})

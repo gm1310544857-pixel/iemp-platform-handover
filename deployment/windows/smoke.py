@@ -4,6 +4,7 @@ from contextlib import closing, contextmanager
 from http.cookiejar import CookieJar
 import json
 from pathlib import Path
+import re
 import socket
 import sqlite3
 import subprocess
@@ -62,19 +63,21 @@ assert solver.solve(model) == cp_model.OPTIMAL and solver.value(x) == 3
         settings.write_text(json.dumps({"port": port, "lan": False}), encoding="utf-8")
         command = [str(payload / "python/python.exe"), str(payload / "launch.py"), "--data-dir", str(folder)]
         subprocess.run([*command, "prepare"], check=True)
-        account_path = folder / "first-login.txt"
-        account = account_path.read_text(encoding="utf-8").splitlines()
-        credentials = dict(line.split("=", 1) for line in account if "=" in line)
-        login = dict(username=credentials["username"], password=credentials["password"])
+        # Idempotent re-run must keep seeded database intact
         subprocess.run([*command, "prepare"], check=True)
-        assert account_path.read_text(encoding="utf-8").splitlines() == account
 
+        login = {"username": "admin", "password": "abc123123"}
         url = f"http://127.0.0.1:{port}"
-        def call(opener, path, body=None):
-            if body is None:
+
+        def call(opener, path, body=None, method=None):
+            if body is None and method is None:
                 return opener.open(url + path, timeout=8)
-            request = Request(url + path, json.dumps(body).encode(),
-                              {"Content-Type": "application/json", "X-Standard-Time": "1"})
+            headers = {"X-Standard-Time": "1"}
+            data = None
+            if body is not None:
+                headers["Content-Type"] = "application/json"
+                data = json.dumps(body).encode()
+            request = Request(url + path, data=data, headers=headers, method=method or "POST")
             return opener.open(request, timeout=8)
 
         with server(command, port) as opener:
@@ -82,20 +85,71 @@ assert solver.solve(model) == cp_model.OPTIMAL and solver.value(x) == 3
                 with call(opener, path) as response:
                     html = response.read().decode()
                 assert "<html" in html
-                import re
                 scripts = re.findall(r'<script[^>]+src="([^"]+)"', html)
                 assert scripts and all(call(opener, script).read() for script in scripts)
-            try:
-                call(opener, "/api/projects")
-            except HTTPError as error:
-                assert error.code == 401
-            else:
-                raise AssertionError("Projects were accessible without login")
 
+            # Verify Word report template asset is served cleanly under /assets/packaging/
+            docx_files = list((payload / "frontend/dist/assets/packaging").rglob("*.docx"))
+            assert docx_files, "Word report template .docx missing from packaged frontend"
+            rel_docx = "/" + docx_files[0].relative_to(payload / "frontend/dist").as_posix()
+            with call(opener, rel_docx) as response:
+                assert response.read()[:2] == b"PK"
+
+            # Unauthenticated access must be rejected
+            for protected in ("/api/projects", "/api/auth/users"):
+                try:
+                    call(opener, protected)
+                except HTTPError as error:
+                    assert error.code == 401
+                else:
+                    raise AssertionError(f"{protected} was accessible without login")
+
+            # Seeded default admin login
             with call(opener, "/api/auth/login", login) as response:
                 assert json.load(response)["role"] == "ADMIN"
+
+            # Verify seeded original business data is present
+            categories = json.load(call(opener, "/api/categories"))
+            operations = json.load(call(opener, "/api/operations?size=100"))
+            projects = json.load(call(opener, "/api/projects"))
+            assert len(categories) >= 6 and operations["total"] >= 41 and len(projects) >= 1
+
+            # Verify admin user management API: create normal user with module permissions, view password, verify isolation & RBAC
+            created_user = json.load(call(opener, "/api/auth/users", {
+                "username": "smokeuser", "password": "user1234", "role": "READER", "modules": ["packaging"],
+            }))
+            assert created_user["username"] == "smokeuser" and created_user["role"] == "READER"
+            assert created_user["password"] == "user1234" and created_user["modules"] == ["packaging"]
+
+            user_opener = build_opener(HTTPCookieProcessor(CookieJar()))
+            with call(user_opener, "/api/auth/login", {"username": "smokeuser", "password": "user1234"}) as response:
+                assert json.load(response)["modules"] == ["packaging"]
+            # Module permission enforcement: standard-time blocked with 403
+            for blocked in ("/api/projects", "/api/auth/users"):
+                try:
+                    call(user_opener, blocked)
+                except HTTPError as error:
+                    assert error.code == 403
+                else:
+                    raise AssertionError(f"smokeuser accessed {blocked}")
+            # Normal user sees isolated packaging workspace (cannot see admin's seeded plan) and can create own plan
+            assert json.load(call(user_opener, "/api/packaging-plans/shell"))["items"] == []
+            user_pkg = json.load(call(user_opener, "/api/packaging-plans/shell", {
+                "name": "smokeuser own plan", "code": "SU1", "snapshot": {"schemaVersion": 1, "request": {"u": 1}},
+            }))
+            assert user_pkg["owner_username"] == "smokeuser"
+            # Admin can see smokeuser's plan and password
+            admin_shell_plans = json.load(call(opener, "/api/packaging-plans/shell"))["items"]
+            assert any(item["id"] == user_pkg["id"] and item["owner_username"] == "smokeuser" for item in admin_shell_plans)
+
+            # Admin can update modules, reset password and delete user
+            updated_u = json.load(call(opener, f"/api/auth/users/{created_user['id']}", {"password": "user5678", "modules": ["standard-time", "packaging"]}, method="PUT"))
+            assert updated_u["password"] == "user5678" and set(updated_u["modules"]) == {"standard-time", "packaging"}
+            call(opener, f"/api/auth/users/{created_user['id']}", method="DELETE").close()
+
+            # Verify category write & all four packaging APIs
             operation_name = "Packaging smoke category"
-            with call(opener, "/api/categories", {"code": "SMOKE", "name": operation_name, "sort_order": 10}) as response:
+            with call(opener, "/api/categories", {"code": "SMOKE", "name": operation_name, "sort_order": 99}) as response:
                 assert json.load(response)["name"] == operation_name
             ids = {}
             for module in ("shell", "assembly", "board-box", "rack"):
@@ -104,16 +158,18 @@ assert solver.solve(model) == cp_model.OPTIMAL and solver.value(x) == 3
                     "schemaVersion": 1, "request": {"smoke": True}
                 }}) as response:
                     ids[module] = json.load(response)["id"]
-                assert json.load(call(opener, path))["items"][0]["id"] == ids[module]
+                items = json.load(call(opener, path))["items"]
+                assert any(item["id"] == ids[module] for item in items)
+
             backup = folder / "backup.db"
             subprocess.run([*command, "backup", str(backup)], check=True)
             with closing(sqlite3.connect(backup)) as db:
                 assert db.execute("PRAGMA quick_check").fetchone()[0] == "ok"
-                assert db.execute("SELECT count(*) FROM packaging_plans").fetchone()[0] == 4
+                assert db.execute("SELECT count(*) FROM packaging_plans").fetchone()[0] >= 4
 
         with server(command, port) as opener:
             call(opener, "/api/auth/login", login).close()
-            assert len(json.load(call(opener, "/api/categories"))) == 1
+            assert any(c["code"] == "SMOKE" for c in json.load(call(opener, "/api/categories")))
             for module, plan_id in ids.items():
                 saved = json.load(call(opener, f"/api/packaging-plans/{module}/{plan_id}"))
                 assert saved["snapshot"]["request"]["smoke"] is True
@@ -121,7 +177,7 @@ assert solver.solve(model) == cp_model.OPTIMAL and solver.value(x) == 3
                 source = Path(__file__).resolve().parents[2]
                 subprocess.run(["node.exe", str(args.browser), url, str(source)],
                                input=json.dumps(login), text=True, check=True)
-        print("Packaged runtime verified: both frontends, login, standard time, four packaging APIs, backup, restart and CP-SAT.")
+        print("Packaged runtime verified: seeded DB, admin/user login & management, both frontends, Word template, four packaging APIs, backup, restart and CP-SAT.")
 
 
 if __name__ == "__main__":

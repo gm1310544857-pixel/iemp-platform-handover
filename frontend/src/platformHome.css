@@ -93,6 +93,12 @@ html[lang="en"] .engineering-platform:has(.platform-header[data-home="true"]) { 
   box-shadow: 0 2px 4px #142a4b06;
   transition: border-color .18s, box-shadow .18s, transform .18s;
 }
+.platform-home-card[data-module="fc-timestudy"] {
+  --card-ink: #1d4ed8;
+  --card-icon-bg: #e0ecff;
+  --card-surface: #eef5ff;
+  --card-edge: #bfdbfe;
+}
 .platform-home-card[data-module="packaging"] {
   --card-ink: #0b716d;
   --card-icon-bg: #dff3ed;

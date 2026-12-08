@@ -8,7 +8,8 @@ export function WordExportButton({ report, getRecord }: {
 }) {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
-  const english = useLanguage().language === 'en'
+  const { language } = useLanguage()
+  const english = language === 'en'
 
   async function exportReport() {
     setBusy(true)
@@ -16,7 +17,7 @@ export function WordExportButton({ report, getRecord }: {
     try {
       const record = getRecord?.()
       const { downloadWordReport } = await import('./downloadWordReport')
-      await downloadWordReport(report, record)
+      await downloadWordReport(report, record, language)
     } catch {
       setFailed(true)
     } finally {
@@ -26,7 +27,7 @@ export function WordExportButton({ report, getRecord }: {
 
   return <span className="word-export-control">
     <button className="word-export-button" type="button" disabled={busy} aria-busy={busy || undefined}
-      title={english ? 'Download the Chinese Word report' : undefined} onClick={() => void exportReport()}>
+      title={english ? 'Download Word report (.docx)' : undefined} onClick={() => void exportReport()}>
       <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6"
         strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M10 3v9m-3-3 3 3 3-3M4 13v3h12v-3" />

@@ -10,9 +10,9 @@
 
 | 模块 | 访问路径 | 当前状态 | 核心能力摘要 |
 | --- | --- | --- | --- |
-| **平台首页与使用说明** | `/`、`/ ?module=guide` | 已上线 | 四大模块统一入口、全局中英文切换（`EN/ZH`）、全模块图文使用手册与截图放大预览 |
-| **标准工时与产线优化** | `/#home` | 已上线 | 标准工时库与分类管理、项目工艺配置（快照隔离与多版本）、Decimal 精确节拍引擎、工艺路线编辑器、OR-Tools CP-SAT 统一周期排程与线平衡优化、配置方案复用、Excel 模板与对比报告导出 |
-| **包装方案设计** | `/?module=packaging` | 已上线 | 壳体纸箱、总成纸箱、围板箱、料架四大包装设计引擎 + 托盘装载计算 + Three.js 三维装箱预览（支持单图吹塑建模与三视图三维重建）+ 方案版本管理 + Word/CSV/SVG 报告导出 |
+| **平台首页与使用说明** | `/`、`/?module=guide` | 已上线 | 四大模块统一入口、全局中英文切换（`EN/ZH`）、全模块图文使用手册与截图放大预览、**账号管理与按模块权限控制**（管理员可新增用户/分配模块/查看或重置密码，普通用户个人数据严格隔离） |
+| **标准工时与产线优化** | `/#home` | 已上线 | 标准工时库与分类管理、项目工艺配置（快照隔离与多版本）、Decimal 精确节拍引擎、工艺路线编辑器、OR-Tools CP-SAT 统一周期排程与线平衡优化、配置方案复用、中英文 Excel 模板与对比报告导出（另含 FC 精加工 Time Study 独立模块源码 `fc_timestudy_*`） |
+| **包装方案设计** | `/?module=packaging` | 已上线 | 壳体纸箱、总成纸箱、围板箱、料架四大包装设计引擎 + 托盘装载计算 + Three.js 三维装箱预览（支持单图吹塑建模与三视图三维重建）+ 按账号隔离的方案版本管理 + 中英文 Word/CSV/SVG 报告导出 |
 | **工业化培训** | `/?module=training` | 入口已预留 | 独立路由、顶栏导航、首页卡片与双语占位页面已建好，待后续接入具体业务 |
 | **报价** | `/?module=quotation` | 入口已预留 | 独立路由、顶栏导航、首页卡片与双语占位页面已建好，待后续接入具体业务 |
 
@@ -31,7 +31,9 @@
 4. **[03-包装方案设计模块与三维装箱算法详解.md](./docs/handover/03-包装方案设计模块与三维装箱算法详解.md)**
    - 壳体纸箱、总成纸箱、围板箱、料架、托盘装载五大计算引擎的**全部参数与精确公式**、Three.js 三维预览与图片/三视图重建管线、Word `.docx` 模板自动生成与 Canvas 工程图原理。
 5. **[04-数据资产、数据库结构与运维部署清单.md](./docs/handover/04-数据资产、数据库结构与运维部署清单.md)**
-   - 全部 19 张数据库表结构与 ER 关系图、Alembic 迁移历史（`0001`–`0009`）、仓库内参考数据与脱敏库用法、全量自动化测试命令、Render+Neon / Docker / Windows Server 运维部署指南。
+   - 全部 19 张数据库表结构与 ER 关系图、Alembic 迁移历史（`0001`–`0010`，含多用户权限与数据隔离）、仓库内参考数据与脱敏库用法、全量自动化测试命令、Render+Neon / Docker / Windows Server 离线部署运维指南。
+6. **[IEMP-Windows-Server-部署与操作手册.md](./deployment/windows/IEMP-Windows-Server-%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%93%8D%E4%BD%9C%E6%89%8B%E5%86%8C.md)**
+   - Windows Server x64 离线一键安装、账号管理与权限隔离、日常备份升级与故障排查完整手册。
 
 ---
 
@@ -40,21 +42,21 @@
 ```text
 iemp-platform-handover/
 ├── backend/                     # FastAPI 统一后端（Python 3.12 + SQLAlchemy + Alembic + OR-Tools）
-│   ├── app/                     # 业务路由、节拍引擎、CP-SAT 求解器、工艺路线、Excel 导出、包装持久化 API
-│   ├── migrations/              # Alembic 数据库迁移脚本（0001 ~ 0009）
-│   ├── tests/                   # 后端自动化测试套件（173 项 pytest 用例）
+│   ├── app/                     # 业务路由、账号权限与隔离、节拍引擎、CP-SAT 求解器、工艺路线、中英文 Excel 导出、包装持久化 API、FC 精加工 Time Study
+│   ├── migrations/              # Alembic 数据库迁移脚本（0001 ~ 0010）
+│   ├── tests/                   # 后端自动化测试套件（pytest 用例，含多用户管理与英文导出测试）
 │   ├── requirements.txt         # 生产运行依赖
 │   └── requirements-dev.txt     # 开发与测试依赖
 ├── frontend/                    # 平台主前端与标准工时前端（React 19 + Vite 6 + Tailwind 4 + ECharts）
-│   ├── src/                     # 平台壳、标准工时、工艺路线、线平衡看板、中英文与使用说明
+│   ├── src/                     # 平台壳、账号管理后台、标准工时、工艺路线、线平衡看板、FC Time Study、中英文与使用说明
 │   ├── scripts/                 # build-packaging.mjs（联动打包 packaging-frontend 至 public/assets/packaging）
-│   └── tests/                   # Playwright 浏览器端到端验收测试
+│   └── tests/                   # Playwright 浏览器端到端验收测试（含多用户权限与数据隔离 E2E）
 ├── packaging-frontend/          # 包装方案设计独立前端（React 18 + Three.js + R3F v8 + Vite 5 + Vitest）
 │   ├── src/modules/             # shell / assembly / board-box / rack / pallet / presentation 六大核心模块
-│   ├── src/exports/             # Word .docx 模板导出与三视图 Canvas 渲染
-│   ├── src/plans/               # 方案版本管理与后端 API 对接
-│   └── e2e/                     # 包装模块端到端测试（另含 256 项 Vitest 单元测试）
-├── deployment/                  # Windows Server x64 离线安装包构建脚本（WinSW + NSIS + 嵌入式 Python）
+│   ├── src/exports/             # 中英文 Word .docx 模板导出与三视图 Canvas 渲染
+│   ├── src/plans/               # 按账号隔离的方案版本管理与后端 API 对接
+│   └── e2e/                     # 包装模块端到端测试（另含 Vitest 单元测试）
+├── deployment/                  # Windows Server x64 离线安装包构建脚本（WinSW + NSIS + 嵌入式 Python + 预置种子库 + 部署操作手册）
 ├── docs/
 │   ├── handover/                # ★ 本次编写的完整交接技术与算法文档（00 ~ 04）
 │   └── design-plans/            # 历史迭代设计方案文档留档
